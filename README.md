@@ -1,2 +1,5 @@
-# block-ops-english
-BLOCK OPS 方塊特遣隊：國中英文任務獎勵 App
+# BLOCK OPS 方塊特遣隊
+
+國中英文任務獎勵 App：做英文任務賺點數，換 Roblox／三角洲行動遊戲時間與儲值項目。
+
+線上玩：https://tsengpo.github.io/block-ops-english/

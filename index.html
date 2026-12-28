@@ -1,0 +1,1410 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="方塊特遣隊 BLOCK OPS：做英文任務賺點數，換 Roblox／三角洲行動遊戲時間與儲值獎勵。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='13' height='13' rx='3' fill='%2357c22e'/%3E%3Crect x='17' y='2' width='13' height='13' rx='3' fill='%23f5a400'/%3E%3Crect x='2' y='17' width='13' height='13' rx='3' fill='%23f5a400'/%3E%3Crect x='17' y='17' width='13' height='13' rx='3' fill='%2357c22e'/%3E%3C/svg%3E">
+<title>方塊特遣隊 BLOCK OPS｜英文任務獎勵</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#dce8d2; --surface:#f4f8ec; --panel:#e6efdb; --panel2:#d2e0c2;
+  --text:#16241a; --dim:#52665a; --border:#16241a;
+  --green:#3f9e1f; --on-accent:#ffffff; --amber:#d98a00; --red:#d63a2f;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0d1512; --surface:#16241c; --panel:#1b2d22; --panel2:#243a2c;
+    --text:#eef7e8; --dim:#9fb3a4; --border:#3d5c48;
+    --green:#7cfc4d; --on-accent:#10240c; --amber:#ffc531; --red:#ff6b5e;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+}
+button,input{font:inherit}
+button{min-height:36px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
+button:disabled{cursor:not-allowed}
+.num{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+main{max-width:42rem;margin:0 auto;padding:1rem 1rem calc(7rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+header.top{display:flex;align-items:center;gap:.75rem;margin-bottom:1rem}
+.logo{display:grid;grid-template-columns:1fr 1fr;gap:3px;flex:none}
+.logo span{width:14px;height:14px;border-radius:3px}
+.logo .g{background:var(--green)} .logo .a{background:var(--amber)}
+header.top h1{font-size:1.125rem;font-weight:900;letter-spacing:.02em;margin:0;line-height:1.1}
+header.top p{margin:.25rem 0 0;font-size:.75rem;font-weight:700;color:var(--dim)}
+.stack{display:flex;flex-direction:column;gap:1rem}
+.block-card{background:var(--surface);border:3px solid var(--border);border-radius:16px;box-shadow:0 5px 0 color-mix(in srgb,var(--border) 55%,transparent);padding:1.25rem}
+.block-btn{border:3px solid var(--border);border-radius:12px;box-shadow:0 5px 0 var(--border);font-weight:800;transition:transform 60ms ease,box-shadow 60ms ease,opacity 120ms ease}
+.block-btn:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--border)}
+.block-btn:disabled{opacity:.45;box-shadow:0 2px 0 var(--border)}
+.btn-green{background:var(--green);color:var(--on-accent)}
+.btn-panel{background:var(--panel2);color:var(--text)}
+.btn-amber{background:var(--amber);color:#2a1c00}
+.btn-red{background:var(--red);color:#fff}
+.btn-big{width:100%;padding:1.1rem 1rem;font-size:1.5rem}
+.btn-mid{width:100%;padding:.95rem 1rem;font-size:1.15rem}
+.row-between{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem}
+h2.card-title{font-size:1.5rem;font-weight:900;margin:0}
+h2.card-title-sm{font-size:1.25rem;font-weight:900;margin:0}
+.dim{color:var(--dim)} .small{font-size:.875rem;font-weight:700} .tiny{font-size:.75rem;font-weight:700}
+.mt1{margin-top:.25rem}.mt2{margin-top:.5rem}.mt3{margin-top:.75rem}.mt4{margin-top:1rem}
+.progress{height:1rem;width:100%;overflow:hidden;border-radius:8px;border:3px solid var(--border);background:var(--panel2)}
+.progress>div{height:100%;transition:width .5s ease}
+.hud-points{font-size:2.25rem;font-weight:900;line-height:1;color:var(--amber)}
+.kicker{font-size:.75rem;font-weight:900;letter-spacing:.12em;color:var(--dim);margin:0}
+.hud-xp{font-size:1.5rem;font-weight:900;line-height:1}
+ul.rules{margin:.5rem 0 0;padding-left:1.25rem;font-size:.875rem;font-weight:700;color:var(--dim)}
+ul.rules li{margin:.3rem 0}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.75rem}
+.chip{display:inline-flex;align-items:center;gap:.25rem;border-radius:8px;background:var(--panel);padding:.25rem .25rem .25rem .75rem;font-weight:900}
+.chip button{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border:0;border-radius:6px;background:var(--panel2);color:var(--text)}
+.chip-mastered{background:var(--green);color:var(--on-accent);padding:.25rem .5rem;border-radius:8px;font-size:.875rem;font-weight:900}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;border-top:3px solid var(--border);background:var(--surface);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));z-index:20}
+nav.bottom .inner{max-width:42rem;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav.bottom button{position:relative;display:flex;min-height:56px;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:.5rem 0;border:0;background:transparent;color:var(--dim);font-size:1rem;font-weight:900}
+nav.bottom button[aria-current="page"]{background:var(--green);color:var(--on-accent)}
+nav.bottom .dot{width:10px;height:10px;border-radius:3px;background:var(--dim)}
+nav.bottom button[aria-current="page"] .dot{background:var(--on-accent)}
+nav.bottom .badge{position:absolute;right:.75rem;top:.375rem;display:flex;height:24px;min-width:24px;align-items:center;justify-content:center;border-radius:999px;background:var(--red);padding:0 .25rem;font-size:.75rem;font-weight:900;color:#fff}
+/* quiz */
+.quiz-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.earned{border-radius:8px;background:var(--panel);padding:.25rem .5rem;font-size:.875rem;font-weight:900;color:var(--amber)}
+.prompt-word{padding:1rem 0;text-align:center;font-size:3rem;font-weight:900;letter-spacing:.02em;overflow-wrap:anywhere}
+.prompt-sentence{padding:.5rem 0;text-align:center;font-size:1.8rem;font-weight:900}
+.prompt-flex{display:flex;align-items:center;justify-content:center;gap:.75rem}
+.speaker{display:inline-flex;width:44px;height:44px;flex:none;align-items:center;justify-content:center;background:var(--panel2);color:var(--text)}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-top:1rem}
+.options button{padding:1rem .75rem;font-size:1.25rem;background:var(--panel);color:var(--text);overflow-wrap:anywhere}
+.options button.correct{background:var(--green);color:var(--on-accent)}
+.options button.wrong{background:var(--red);color:#fff}
+.options button.gone{text-decoration:line-through;opacity:.3}
+input.field{width:100%;border:3px solid var(--border);border-radius:12px;background:var(--panel);padding:1rem;color:var(--text);outline:none;font-weight:900}
+input.field::placeholder{color:var(--dim);font-weight:700}
+input.spell{text-align:center;font-size:1.5rem;letter-spacing:.15em}
+input.pin{text-align:center;font-size:1.8rem;letter-spacing:.4em}
+.sentence-box{display:flex;min-height:56px;flex-wrap:wrap;align-items:center;gap:.5rem;border:3px dashed var(--border);border-radius:12px;background:var(--panel);padding:.5rem}
+.token{padding:.45rem .75rem;font-size:1.125rem}
+.feedback{margin-top:1rem;border-radius:12px;background:var(--panel);padding:1rem;text-align:center}
+.feedback .big{font-size:1.5rem;font-weight:900;margin:0}
+.green-t{color:var(--green)} .red-t{color:var(--red)} .amber-t{color:var(--amber)}
+.hint-text{margin-top:.75rem;text-align:center;font-size:1rem;font-weight:900;color:var(--amber)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.stat{border-radius:12px;background:var(--panel);padding:.75rem;text-align:center}
+.stat .v{font-size:1.25rem;font-weight:900}
+.stat .l{font-size:.75rem;font-weight:700;color:var(--dim)}
+.center{text-align:center}
+.result-points{font-size:1.5rem;font-weight:900;color:var(--amber);margin:.75rem 0 0}
+.result-title{font-size:2.25rem;font-weight:900;margin:.5rem 0 0}
+/* map */
+.zone{display:flex;align-items:center;gap:.75rem;border:3px solid var(--border);border-radius:12px;background:var(--panel);padding:.75rem;margin-top:.75rem}
+.zone.current{background:var(--green);color:var(--on-accent)}
+.zone.locked{opacity:.6}
+.zone .n{display:flex;width:44px;height:44px;flex:none;align-items:center;justify-content:center;border-radius:8px;background:var(--panel2);color:var(--text);font-size:1.125rem;font-weight:900}
+.zone .grow{flex:1;min-width:0}
+.zone .name{font-size:1.125rem;font-weight:900;line-height:1.2}
+.weak-list{list-style:none;margin:.5rem 0 0;padding:0}
+.weak-list li{display:flex;align-items:center;gap:.5rem;padding:.5rem 0;border-bottom:1px solid var(--panel2)}
+.weak-list li:last-child{border-bottom:0}
+.weak-list .grow{flex:1;min-width:0}
+/* shop */
+.mall{overflow:hidden;border:3px solid #4c1d95;border-radius:24px;padding:1rem;box-shadow:0 0 28px rgba(124,58,237,.45);background:radial-gradient(120% 60% at 50% 0%,#3b1470 0%,#1d1040 55%,#120a2a 100%);color:#fff}
+@media(min-width:640px){.mall{padding:1.25rem}}
+.mall h2{text-align:center;font-size:1.9rem;font-weight:900;letter-spacing:.03em;margin:0}
+.mall .sub{text-align:center;margin:.25rem 0 0;font-size:.875rem;font-weight:700;color:#c4b5fd}
+.mall .balance{display:inline-flex;align-items:center;gap:.5rem;margin-top:.75rem;border:2px solid #fbbf24;border-radius:999px;background:rgba(0,0,0,.4);padding:.45rem 1.25rem;font-size:1.5rem;font-weight:900;color:#fbbf24;box-shadow:0 0 16px rgba(251,191,36,.55)}
+.mall .balance .coin-dot{width:20px;height:20px;border-radius:50%;border:2px solid #b45309;background:#fbbf24}
+.mall .note{margin-top:.5rem;text-align:center;font-size:.75rem;font-weight:700;color:#a78bfa}
+.mall-notice{margin-top:.75rem;border:2px solid #fbbf24;border-radius:12px;background:rgba(0,0,0,.5);padding:.75rem;text-align:center;font-size:.875rem;font-weight:900;color:#fde68a}
+.mall h3{display:flex;align-items:center;gap:.5rem;font-size:1.25rem;font-weight:900;margin:1.5rem 0 0}
+.mall h3 .sq{width:12px;height:12px;border-radius:3px;background:#fbbf24;box-shadow:0 0 8px #fbbf24}
+.mall-grid{display:grid;grid-template-columns:1fr;gap:.75rem;margin-top:.75rem}
+@media(min-width:640px){.mall-grid{grid-template-columns:1fr 1fr}.mall-card.wide{grid-column:span 2}}
+.mall-card{position:relative;display:flex;flex-direction:column;border:2px solid;border-radius:16px;padding:1.25rem 1rem 1rem;background:linear-gradient(180deg,rgba(255,255,255,.10) 0%,rgba(255,255,255,.03) 45%,rgba(0,0,0,.35) 100%)}
+.mall-card .promo{position:absolute;left:.75rem;top:.75rem;border-radius:999px;padding:.25rem .6rem;font-size:.75rem;font-weight:900;color:#1a1200}
+.mall-card .rarity{position:absolute;right:.75rem;top:.75rem;border:1px solid;border-radius:999px;padding:.25rem .6rem;font-size:.75rem;font-weight:900}
+.mall-card .visual{display:flex;justify-content:center;margin-top:1rem}
+.mall-card .tag{margin-top:.25rem;text-align:center;font-size:.75rem;font-weight:900;letter-spacing:.15em;color:#c4b5fd}
+.mall-card .rname{margin-top:.25rem;text-align:center;font-size:1.25rem;font-weight:900;line-height:1.2;overflow-wrap:anywhere}
+.mall-card.wide .rname{font-size:1.5rem}
+.mall-card .cost{margin-top:.25rem;text-align:center;font-size:1.125rem;font-weight:900;color:#fbbf24}
+.mall-card .cost .price{margin-left:.5rem;font-size:.75rem;font-weight:700;color:#a78bfa}
+.mall-bar{height:12px;width:100%;overflow:hidden;border-radius:999px;background:rgba(255,255,255,.1);margin-top:.75rem}
+.mall-bar>div{height:100%;border-radius:999px;transition:width .5s ease}
+.mall-card .diff{margin-top:.25rem;text-align:center;font-size:.875rem;font-weight:900;color:#c4b5fd}
+.mall-card .diff.ok{color:#4ade80}
+.buy{margin-top:.75rem;width:100%;border:0;border-radius:12px;padding:.85rem 1rem;font-size:1.125rem;font-weight:900}
+.buy:disabled{background:rgba(255,255,255,.10)!important;color:rgba(255,255,255,.45)!important;box-shadow:none!important;cursor:not-allowed}
+.confirm-box{margin-top:.75rem;border:1px solid rgba(255,255,255,.25);border-radius:12px;background:rgba(0,0,0,.5);padding:.75rem}
+.confirm-box p{margin:0;font-size:.875rem;font-weight:900}
+.confirm-box .grid2{margin-top:.5rem;gap:.5rem}
+.confirm-box button{border:0;border-radius:12px;padding:.75rem;font-weight:900}
+.confirm-yes{background:#4ade80;color:#052e12}
+.confirm-no{background:rgba(255,255,255,.15);color:#fff}
+/* records */
+.record{display:flex;align-items:center;gap:.5rem;border-radius:12px;background:var(--panel);padding:.75rem;margin-top:.5rem}
+.record .grow{flex:1;min-width:0}
+.status{flex:none;border-radius:8px;padding:.25rem .5rem;font-size:.75rem;font-weight:900}
+.st-pending{background:var(--amber);color:#2a1c00}
+.st-approved{background:var(--green);color:var(--on-accent)}
+.st-rejected{background:var(--panel2);color:var(--dim)}
+.ledger-row{display:flex;align-items:center;justify-content:space-between;gap:.5rem;font-size:.875rem;font-weight:700;margin-top:.25rem}
+.ledger-row .reason{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.notice{border-radius:12px;background:var(--panel);padding:.75rem;text-align:center;font-size:.875rem;font-weight:900}
+@keyframes pop-in{0%{transform:scale(.85);opacity:0}60%{transform:scale(1.04);opacity:1}100%{transform:scale(1);opacity:1}}
+.pop-in{animation:pop-in 260ms ease both}
+@keyframes shake-x{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake-x{animation:shake-x 240ms ease 2}
+@keyframes mall-glow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
+.mall-afford{animation:mall-glow 1.8s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){
+  .pop-in,.shake-x,.mall-afford{animation:none}
+  .block-btn,.progress>div,.mall-bar>div{transition:none}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <span class="logo" aria-hidden="true"><span class="g"></span><span class="a"></span><span class="a"></span><span class="g"></span></span>
+    <div>
+      <h1>方塊特遣隊 BLOCK OPS</h1>
+      <p>做英文任務，賺點數換遊戲時間</p>
+    </div>
+  </header>
+  <div id="app"></div>
+</main>
+<nav class="bottom" id="bottomnav" aria-label="主選單"></nav>
+<script>
+"use strict";
+/* ===== 詞庫：1,200 國中單字（5 級）+ 100 句，與 Muse 版同一份 ===== */
+// Built-in question bank: 1,200 junior-high English words in 5 levels
+// (基礎生活 → 國中常用 → 進階 → 會考進階 → 會考挑戰) + 100 daily sentences
+// (20 per level). Levels unlock gradually with XP (see unlockedLevel), so a
+// beginner only sees level 1 at first. Entries are "en|zh" pairs; zh is
+// Traditional Chinese. Keep en unique across the whole bank — word progress
+// in the database is keyed by the lowercased English word.
+
+
+
+function parse(raw, level) {
+  return raw
+    .trim()
+    .split(/\s+/)
+    .map((entry) => {
+      const [en = "", zh = ""] = entry.split("|");
+      return { en, zh, level };
+    });
+}
+
+// Level 1 — 基礎生活字 (unlocks at 0 XP)
+const L1 = parse(
+  `
+  me|我 you|你 he|他 she|她 we|我們 they|他們 my|我的 your|你的 his|他的 her|她的 our|我們的 their|他們的
+  one|一 two|二 three|三 four|四 five|五 six|六 seven|七 eight|八 nine|九 ten|十 eleven|十一 twelve|十二 twenty|二十 hundred|一百 thousand|一千 first|第一 second|第二／秒 third|第三
+  red|紅色的 blue|藍色的 green|綠色的 yellow|黃色的 black|黑色的 white|白色的 brown|棕色的 pink|粉紅色的 purple|紫色的 orange|橙色／柳橙 gray|灰色的 gold|金色的 silver|銀色的
+  mother|媽媽 father|爸爸 sister|姊姊／妹妹 brother|哥哥／弟弟 baby|嬰兒 boy|男孩 girl|女孩 man|男人 woman|女人 friend|朋友 teacher|老師 student|學生 family|家人 people|人們 person|人 child|小孩 children|孩子們
+  head|頭 eye|眼睛 ear|耳朵 nose|鼻子 mouth|嘴巴 tooth|牙齒 hair|頭髮 face|臉 hand|手 arm|手臂 leg|腿 foot|腳 body|身體 heart|心臟
+  cat|貓 dog|狗 bird|鳥 fish|魚 pig|豬 cow|牛 horse|馬 duck|鴨子 chicken|雞／雞肉 sheep|綿羊 mouse|老鼠 bear|熊 rabbit|兔子 frog|青蛙 snake|蛇 monkey|猴子 elephant|大象 tiger|老虎 lion|獅子
+  apple|蘋果 banana|香蕉 egg|蛋 milk|牛奶 water|水 rice|米飯 bread|麵包 cake|蛋糕 candy|糖果 fruit|水果 vegetable|蔬菜 meat|肉 soup|湯 juice|果汁 tea|茶 coffee|咖啡 breakfast|早餐 lunch|午餐 dinner|晚餐 sugar|糖 salt|鹽
+  book|書 pen|筆 pencil|鉛筆 bag|袋子 desk|書桌 chair|椅子 table|桌子 door|門 window|窗戶 house|房子 room|房間 bed|床 key|鑰匙 box|盒子 ball|球 toy|玩具 clock|時鐘 phone|電話 picture|圖片 story|故事 school|學校 class|班級 lesson|課程 homework|作業 test|考試 question|問題 answer|答案 word|單字 name|名字 paper|紙 map|地圖
+  sun|太陽 moon|月亮 star|星星 sky|天空 cloud|雲 rain|雨 snow|雪 wind|風 tree|樹 flower|花 grass|草 river|河 sea|海 mountain|山 day|天／日子 night|夜晚 morning|早上 afternoon|下午 evening|傍晚 today|今天 tomorrow|明天 yesterday|昨天 week|星期 month|月 year|年 time|時間 hour|小時
+  go|去 come|來 see|看見 look|看 listen|聽 speak|說 talk|談話 read|讀 write|寫 eat|吃 drink|喝 sleep|睡覺 wake|醒來 walk|走路 run|跑 jump|跳 sit|坐 stand|站 open|打開 close|關閉 give|給 take|拿／帶 make|製作 do|做 have|有 like|喜歡 love|愛 want|想要 need|需要 help|幫助 play|玩 sing|唱歌 dance|跳舞 swim|游泳 fly|飛 drive|開車 buy|買 sell|賣 work|工作 study|學習 teach|教 learn|學 cook|煮 wash|洗
+  good|好的 bad|壞的 big|大的 small|小的 long|長的 short|短的 tall|高的 happy|快樂的 sad|傷心的 hot|熱的 cold|冷的 new|新的 old|舊的／老的 young|年輕的 fast|快的 slow|慢的 easy|容易的 difficult|困難的 beautiful|美麗的 hungry|餓的 thirsty|口渴的 tired|累的 busy|忙碌的 free|有空的／免費的
+  and|和 but|但是 or|或者 because|因為 if|如果 when|什麼時候／當…時 where|哪裡 what|什麼 who|誰 why|為什麼 how|如何 this|這個 that|那個 here|這裡 there|那裡 now|現在 please|請 thank|謝謝 sorry|抱歉的 yes|是的 no|不 in|在…裡 on|在…上面 at|在 to|向／到 from|從 with|跟／用 for|為了 about|關於 before|之前 after|之後
+  `,
+  1,
+);
+
+// Level 2 — 國中常用字 (unlocks at 200 XP)
+const L2 = parse(
+  `
+  animal|動物 music|音樂 money|錢 market|市場 park|公園 street|街道 city|城市 town|城鎮 village|村莊 farm|農場 shop|商店 store|店鋪 bank|銀行 hospital|醫院 library|圖書館 museum|博物館 restaurant|餐廳 hotel|旅館 station|車站 airport|機場 office|辦公室 kitchen|廚房 bathroom|浴室 garden|花園 bridge|橋 road|道路 corner|角落 place|地方 country|國家 world|世界 island|島嶼 beach|海灘 forest|森林 lake|湖泊
+  bus|公車 train|火車 car|汽車 bike|自行車 bicycle|腳踏車 plane|飛機 boat|小船 ship|船隻 taxi|計程車 truck|卡車 motorcycle|機車 wheel|輪子 ticket|票 travel|旅遊 trip|短程旅行 journey|旅程
+  shirt|襯衫 dress|洋裝 pants|褲子 skirt|裙子 shoes|鞋子 hat|帽子 coat|外套 jacket|夾克 socks|襪子 gloves|手套 watch|手錶／觀看 glasses|眼鏡 umbrella|雨傘 pocket|口袋
+  English|英文 math|數學 science|科學 history|歷史 geography|地理 art|藝術 sport|運動 game|遊戲 team|隊伍 player|選手 winner|贏家 prize|獎品 computer|電腦 camera|相機 television|電視 radio|收音機 letter|信件／字母 email|電子郵件 message|訊息 news|新聞 movie|電影 song|歌曲 party|派對 birthday|生日 holiday|假期 festival|節日 gift|禮物
+  cheese|起司 butter|奶油 noodle|麵條 pizza|披薩 hamburger|漢堡 sandwich|三明治 salad|沙拉 chocolate|巧克力 cookie|餅乾 potato|馬鈴薯 tomato|番茄 carrot|紅蘿蔔 onion|洋蔥 lemon|檸檬 grape|葡萄 strawberry|草莓 watermelon|西瓜 pineapple|鳳梨 mango|芒果 peach|桃子 pear|梨子
+  spring|春天 summer|夏天 autumn|秋天 winter|冬天 season|季節 weather|天氣 sunny|晴朗的 rainy|下雨的 cloudy|多雲的 snowy|下雪的 storm|暴風雨 thunder|雷 lightning|閃電 rainbow|彩虹 earth|地球 ground|地面 stone|石頭 sand|沙子 fire|火 ice|冰
+  doctor|醫生 nurse|護理師 farmer|農夫 driver|司機 singer|歌手 writer|作家 actor|演員 artist|藝術家 police|警察 officer|警官／軍官 worker|工人 parent|父母 son|兒子 daughter|女兒 husband|丈夫 wife|妻子 uncle|叔叔／伯伯 aunt|阿姨 cousin|表親 grandfather|祖父 grandmother|祖母 neighbor|鄰居 visitor|訪客 guest|客人 leader|領袖 member|成員
+  get|得到 put|放 send|寄送 bring|帶來 carry|攜帶 catch|抓住 throw|丟 kick|踢 hit|打 climb|爬 fall|跌落 wait|等待 meet|遇見 visit|拜訪 call|打電話／稱呼 find|找到 lose|遺失 keep|保留 start|開始 finish|完成 stop|停止 move|移動 live|居住 die|死亡 grow|成長 change|改變 try|嘗試 use|使用 show|展示 follow|跟隨 remember|記得 forget|忘記 understand|了解 know|知道 think|想 believe|相信 hope|希望 wish|盼望 feel|感覺 smell|聞 taste|嚐 touch|觸摸 hear|聽見 minute|分鐘
+  strong|強壯的 weak|虛弱的 healthy|健康的 sick|生病的 angry|生氣的 afraid|害怕的 brave|勇敢的 kind|親切的 friendly|友善的 funny|滑稽的 interesting|有趣的 important|重要的 careful|小心的 quiet|安靜的 loud|大聲的 clean|乾淨的 dirty|骯髒的 safe|安全的 dangerous|危險的 ready|準備好的 sure|確定的 right|正確的／右邊 wrong|錯誤的 true|真實的 different|不同的 same|相同的 early|早的 late|晚的 near|近的 far|遠的 high|高的 low|低的 heavy|重的 light|光／輕的 bright|明亮的 dark|黑暗的 sweet|甜的 sour|酸的 delicious|美味的
+  always|總是 usually|通常 often|經常 sometimes|有時 never|從不 again|再一次 together|一起 already|已經 still|仍然 just|只是 only|只有 really|真的 maybe|也許 perhaps|或許 probably|大概 certainly|當然 between|在…之間 under|在…下面 over|在…上方 through|穿過 during|在…期間 behind|在…後面 beside|在…旁邊 inside|在…裡面 outside|在…外面 above|在上方 below|在下方 across|橫越 along|沿著 around|在…周圍 toward|朝向 into|進入 onto|到…上面 without|沒有 against|靠著／反對
+  Monday|星期一 Tuesday|星期二 Wednesday|星期三 Thursday|星期四 Friday|星期五 Saturday|星期六 Sunday|星期日 January|一月 February|二月 March|三月 April|四月 May|五月 June|六月 July|七月 August|八月 September|九月 October|十月 November|十一月 December|十二月 Chinese|中文 Japanese|日文 American|美國的／美國人
+  `,
+  2,
+);
+
+// Level 3 — 進階字 (unlocks at 500 XP)
+const L3 = parse(
+  `
+  adventure|冒險 challenge|挑戰 energy|能量 future|未來 ocean|海洋 practice|練習 treasure|寶藏 victory|勝利 idea|想法 problem|問題 reason|原因 result|結果 chance|機會 choice|選擇 dream|夢想 goal|目標 plan|計畫 rule|規則 law|法律 language|語言 culture|文化 society|社會 education|教育 knowledge|知識 memory|記憶 health|健康 exercise|運動 habit|習慣 hobby|嗜好 interest|興趣 experience|經驗 information|資訊 advice|建議 decision|決定 mistake|錯誤 success|成功 failure|失敗 danger|危險 safety|安全 power|力量 control|控制 direction|方向 level|程度／等級 degree|程度／學位 amount|數量 price|價格 cost|費用 value|價值 quality|品質 size|尺寸 shape|形狀 color|顏色 sound|聲音 voice|嗓音
+  nature|自然 environment|環境 pollution|污染 recycle|回收 waste|廢棄物／浪費 resource|資源 climate|氣候 temperature|溫度 plant|植物 insect|昆蟲 butterfly|蝴蝶 bee|蜜蜂 ant|螞蟻 spider|蜘蛛 shark|鯊魚 whale|鯨魚 dolphin|海豚 penguin|企鵝 kangaroo|袋鼠 giraffe|長頸鹿 zebra|斑馬 dictionary|字典 crocodile|鱷魚 turtle|烏龜 dinosaur|恐龍 traffic|交通 subway|地鐵 elevator|電梯 escalator|手扶梯 menu|菜單 waiter|服務生
+  brain|大腦 blood|血液 bone|骨頭 skin|皮膚 muscle|肌肉 stomach|胃 headache|頭痛 fever|發燒 cough|咳嗽 medicine|藥物 pain|疼痛 disease|疾病 patient|病人 dentist|牙醫
+  machine|機器 engine|引擎 robot|機器人 internet|網路 website|網站 program|程式 video|影片 photo|照片 screen|螢幕 keyboard|鍵盤 laptop|筆記型電腦 battery|電池 charger|充電器 button|按鈕 tool|工具 knife|刀子 fork|叉子 spoon|湯匙 plate|盤子 bowl|碗 bottle|瓶子 glass|玻璃／杯子 cup|杯子 towel|毛巾 soap|肥皂 toothbrush|牙刷 mirror|鏡子 lamp|燈 candle|蠟燭 fan|風扇／粉絲 refrigerator|冰箱
+  arrive|到達 leave|離開 return|返回 enter|進入 cross|穿越 pass|通過 reach|抵達 prepare|準備 improve|改善 develop|發展 create|創造 design|設計 build|建造 repair|修理 break|打破 fix|修復 choose|選擇 decide|決定 explain|解釋 describe|描述 discuss|討論 agree|同意 disagree|不同意 invite|邀請 join|加入 share|分享 borrow|借入 lend|借出 pay|付款 spend|花費 save|儲存／拯救 protect|保護 attack|攻擊 fight|戰鬥 win|贏 discover|發現 invent|發明 produce|生產 collect|收集 report|報告 introduce|介紹 imagine|想像 realize|意識到 expect|期待 accept|接受 refuse|拒絕 allow|允許 avoid|避免 include|包含 continue|繼續 happen|發生 appear|出現 disappear|消失 compare|比較 provide|提供 support|支持 lead|帶領 serve|服務 check|檢查 search|搜尋 mean|意思是 order|點餐／順序
+  possible|可能的 impossible|不可能的 necessary|必要的 useful|有用的 useless|無用的 popular|受歡迎的 famous|著名的 special|特別的 normal|正常的 usual|平常的 serious|嚴肅的／嚴重的 excited|興奮的 surprised|驚訝的 worried|擔心的 nervous|緊張的 proud|驕傲的 shy|害羞的 polite|有禮貌的 rude|粗魯的 honest|誠實的 lazy|懶惰的 smart|聰明的 stupid|愚蠢的 rich|富有的 poor|貧窮的 expensive|昂貴的 cheap|便宜的 fresh|新鮮的 dry|乾燥的 wet|潮濕的 soft|柔軟的 hard|堅硬的／困難的 round|圓的 square|正方形的 thick|厚的 thin|薄的 deep|深的 shallow|淺的 wide|寬的 narrow|狹窄的 empty|空的 full|滿的 noisy|吵鬧的 comfortable|舒適的 convenient|方便的 simple|簡單的 perfect|完美的 wonderful|精彩的 terrible|糟糕的 awful|可怕的 amazing|驚人的 strange|奇怪的 active|活躍的 creative|有創意的 confident|有自信的 independent|獨立的
+  however|然而 therefore|因此 although|雖然 unless|除非 until|直到 since|自從 while|當…的時候 whether|是否 both|兩者都 either|兩者任一 neither|兩者都不 each|每個 every|每一個 all|全部的 some|一些 any|任何的 many|許多 much|許多（不可數） few|少數的 little|很少的 another|另一個 other|其他的 own|自己的 such|如此的
+  `,
+  3,
+);
+
+// Level 4 — 會考進階字 (unlocks at 1,000 XP)
+const L4 = parse(
+  `
+  government|政府 community|社區 population|人口 industry|工業 agriculture|農業 trade|貿易 business|生意 company|公司 factory|工廠 product|產品 customer|顧客 service|服務 technology|科技 invention|發明 discovery|發現 research|研究 experiment|實驗 scientist|科學家 engineer|工程師 professor|教授 university|大學 college|學院 graduate|畢業生 career|職業 skill|技能 ability|能力 talent|天賦 effort|努力 progress|進步 development|發展 relationship|關係 communication|溝通 conversation|對話 competition|競賽 audience|觀眾 performance|表演 tradition|傳統 custom|習俗 religion|宗教 politics|政治 economy|經濟
+  planet|行星 universe|宇宙 space|太空 gravity|重力 oxygen|氧氣 carbon|碳 chemical|化學物質 material|材料 metal|金屬 plastic|塑膠 wood|木材 oil|石油 gas|氣體 electricity|電力 solar|太陽能的 earthquake|地震 flood|洪水 drought|乾旱 volcano|火山 desert|沙漠 glacier|冰河 continent|大陸 coast|海岸 harbor|港口 valley|山谷 cliff|懸崖 cave|洞穴 waterfall|瀑布
+  courage|勇氣 fear|恐懼 anger|憤怒 happiness|快樂 sadness|悲傷 surprise|驚訝 pride|驕傲 shame|羞恥 trust|信任 respect|尊重 kindness|仁慈 honesty|誠實 freedom|自由 justice|正義 peace|和平 war|戰爭 defeat|敗北
+  achieve|達成 succeed|成功 fail|失敗 manage|管理 organize|組織 arrange|安排 increase|增加 decrease|減少 reduce|降低 raise|提高 lower|降低 encourage|鼓勵 inspire|啟發 motivate|激勵 compete|競爭 cooperate|合作 communicate|溝通 express|表達 announce|宣布 publish|出版 record|記錄 translate|翻譯 recognize|認出 identify|辨認 examine|檢查 investigate|調查 measure|測量 calculate|計算 estimate|估計 predict|預測 conclude|結論 suggest|建議 recommend|推薦 require|要求 demand|強烈要求 offer|主動提供 receive|收到 obtain|取得 gain|獲得 earn|賺取 afford|負擔得起 invest|投資 affect|影響 influence|影響力 cause|造成 prevent|預防 solve|解決 handle|處理 deal|應對 endure|忍受 overcome|克服 escape|逃脫 survive|生存 destroy|破壞 damage|損壞 ruin|毀壞 pollute|污染
+  available|可取得的／有空的 responsible|負責任的 reliable|可靠的 professional|專業的 successful|成功的 talented|有天賦的 experienced|有經驗的 intelligent|聰明的 wise|有智慧的 generous|慷慨的 selfish|自私的 determined|下定決心的 curious|好奇的 formal|正式的 official|官方的 public|公共的 private|私人的 personal|個人的 social|社會的 cultural|文化的 traditional|傳統的 modern|現代的 ancient|古代的 recent|最近的 current|目前的 final|最後的 main|主要的 major|重大的 minor|次要的 general|一般的 specific|特定的 whole|整體的 various|各種的 several|幾個的 numerous|許多的 limited|有限的 unlimited|無限的 rare|稀有的 common|常見的 ordinary|普通的 unusual|不尋常的 unique|獨特的 typical|典型的 similar|相似的 opposite|相反的 equal|相等的 exact|確切的 correct|正確的 accurate|準確的 false|錯誤的／假的 likely|可能的 unlikely|不太可能的 essential|必不可少的 valuable|有價值的 precious|珍貴的 harmful|有害的 helpful|有幫助的 beneficial|有益的 effective|有效的 efficient|有效率的 powerful|強大的 severe|嚴重的 sudden|突然的 gradual|逐漸的 constant|持續的 frequent|頻繁的 regular|定期的 local|當地的 national|全國的 international|國際的 global|全球的
+  opinion|意見 attitude|態度 behavior|行為 personality|人格 character|性格／角色 advantage|優勢 disadvantage|劣勢 benefit|好處 effect|效果 consequence|後果 purpose|目的 method|方法 process|過程 equipment|裝備 furniture|家具 luggage|行李 passport|護照 schedule|行程表
+  `,
+  4,
+);
+
+// Level 5 — 會考挑戰字 (unlocks at 1,800 XP)
+const L5 = parse(
+  `
+  system|系統 structure|結構 feature|特色 detail|細節 situation|情況 condition|狀態 factor|因素 element|要素 aspect|方面 perspective|視角 approach|途徑 strategy|策略 policy|政策 principle|原則 standard|標準 evidence|證據 theory|理論 concept|概念 definition|定義 example|例子 conclusion|結論 argument|論點 claim|主張 explanation|解釋 instruction|指示 contribution|貢獻 achievement|成就 opportunity|機會 risk|風險
+  citizen|公民 resident|居民 immigrant|移民 refugee|難民 volunteer|志工 authority|當局／權威 committee|委員會 organization|組織 charity|慈善 election|選舉 vote|投票 campaign|競選活動 protest|抗議 tax|稅金 budget|預算 income|收入 expense|支出 debt|債務 profit|利潤 loss|損失 consumer|消費者 employee|員工 employer|雇主 salary|薪水 contract|合約
+  species|物種 habitat|棲息地 ecosystem|生態系 extinction|滅絕 conservation|保育 emission|排放 atmosphere|大氣層 surface|表面 liquid|液體 solid|固體 pressure|壓力 volume|體積 organism|生物 cell|細胞 gene|基因 protein|蛋白質 vitamin|維生素 nutrition|營養 symptom|症狀 treatment|治療 surgery|手術 vaccine|疫苗 virus|病毒 bacteria|細菌 infection|感染
+  analyze|分析 evaluate|評價 interpret|詮釋 illustrate|說明 demonstrate|展示／證明 prove|證明 confirm|確認 verify|核實 ensure|確保 assume|假設 observe|觀察 classify|分類 emphasize|強調 focus|專注 concentrate|專心 involve|涉及 participate|參加 contribute|貢獻 negotiate|談判 resolve|化解 implement|實施 establish|建立 expand|擴大 maintain|維持 restore|恢復 replace|取代 adapt|適應
+  significant|顯著的 crucial|至關重要的 vital|極重要的 complex|複雜的 advanced|先進的 sustainable|永續的 renewable|可再生的 environmental|環境的 economic|經濟的 mental|心理的 physical|身體的 emotional|情緒的 aware|察覺的 willing|願意的 anxious|焦慮的 optimistic|樂觀的 practical|實際的 concrete|具體的 visible|可見的 obvious|顯而易見的 stable|穩定的
+  `,
+  5,
+);
+
+const WORDS = [...L1, ...L2, ...L3, ...L4, ...L5];
+
+/** Word count per level, for progress display. */
+const LEVEL_COUNTS = {
+  1: L1.length,
+  2: L2.length,
+  3: L3.length,
+  4: L4.length,
+  5: L5.length,
+};
+
+/** XP needed to unlock each word level. */
+const LEVEL_UNLOCK_XP = {
+  1: 0,
+  2: 200,
+  3: 500,
+  4: 1000,
+  5: 1800,
+};
+
+const LEVEL_NAMES = {
+  1: "基礎生活字",
+  2: "國中常用字",
+  3: "進階字",
+  4: "會考進階字",
+  5: "會考挑戰字",
+};
+
+
+// 100 daily sentences, 20 per level; sentence questions only draw from
+// levels the player has unlocked.
+const SENTENCES = [
+  // Level 1
+  { en: "I like apples", zh: "我喜歡蘋果。", level: 1 },
+  { en: "She is my friend", zh: "她是我的朋友。", level: 1 },
+  { en: "We go to school", zh: "我們去學校。", level: 1 },
+  { en: "The cat is small", zh: "這隻貓很小。", level: 1 },
+  { en: "I drink milk every morning", zh: "我每天早上喝牛奶。", level: 1 },
+  { en: "He plays with a ball", zh: "他玩球。", level: 1 },
+  { en: "My mother cooks dinner", zh: "我媽媽煮晚餐。", level: 1 },
+  { en: "Birds fly in the sky", zh: "鳥在天空飛。", level: 1 },
+  { en: "I read a book at night", zh: "我晚上看書。", level: 1 },
+  { en: "We are happy today", zh: "我們今天很開心。", level: 1 },
+  { en: "The dog runs very fast", zh: "狗跑得很快。", level: 1 },
+  { en: "This is my book", zh: "這是我的書。", level: 1 },
+  { en: "I have a big dog", zh: "我有一隻大狗。", level: 1 },
+  { en: "She likes red apples", zh: "她喜歡紅蘋果。", level: 1 },
+  { en: "We eat rice every day", zh: "我們每天吃米飯。", level: 1 },
+  { en: "The sun is hot today", zh: "今天太陽很熱。", level: 1 },
+  { en: "My father drives a car", zh: "我爸爸開車。", level: 1 },
+  { en: "I see a bird in the tree", zh: "我看到樹上有一隻鳥。", level: 1 },
+  { en: "He is a good student", zh: "他是好學生。", level: 1 },
+  { en: "I go to bed at nine", zh: "我九點上床睡覺。", level: 1 },
+  // Level 2
+  { en: "I want to be brave", zh: "我想要變勇敢。", level: 2 },
+  { en: "She sings a happy song", zh: "她唱一首快樂的歌。", level: 2 },
+  { en: "We play games after school", zh: "我們放學後玩遊戲。", level: 2 },
+  { en: "My brother rides a bike to school", zh: "我哥哥騎腳踏車上學。", level: 2 },
+  { en: "It rains a lot in summer", zh: "夏天常常下雨。", level: 2 },
+  { en: "I bought a new shirt yesterday", zh: "我昨天買了一件新襯衫。", level: 2 },
+  { en: "She is reading a story now", zh: "她現在正在讀故事。", level: 2 },
+  { en: "We will visit the museum tomorrow", zh: "我們明天要去參觀博物館。", level: 2 },
+  { en: "He gets up early every day", zh: "他每天早起。", level: 2 },
+  { en: "The library is near our school", zh: "圖書館在我們學校附近。", level: 2 },
+  { en: "I like music because it is fun", zh: "我喜歡音樂，因為它很有趣。", level: 2 },
+  { en: "Please open the window for me", zh: "請幫我打開窗戶。", level: 2 },
+  { en: "My sister is taller than me", zh: "我姊姊比我高。", level: 2 },
+  { en: "We watched a movie last night", zh: "我們昨晚看了一部電影。", level: 2 },
+  { en: "He can swim very well", zh: "他游泳游得很好。", level: 2 },
+  { en: "I need to buy some fruit", zh: "我需要買一些水果。", level: 2 },
+  { en: "The teacher helps us learn English", zh: "老師幫助我們學英文。", level: 2 },
+  { en: "It is cold in winter here", zh: "這裡冬天很冷。", level: 2 },
+  { en: "She gave me a birthday gift", zh: "她給了我生日禮物。", level: 2 },
+  { en: "We take the bus to the market", zh: "我們搭公車去市場。", level: 2 },
+  // Level 3
+  { en: "You should drink more water every day", zh: "你每天應該多喝水。", level: 3 },
+  { en: "Exercise is good for your health", zh: "運動對你的健康有益。", level: 3 },
+  { en: "We must protect the environment together", zh: "我們必須一起保護環境。", level: 3 },
+  { en: "He practiced English for two hours", zh: "他練英文練了兩個小時。", level: 3 },
+  { en: "She decided to join the school team", zh: "她決定加入校隊。", level: 3 },
+  { en: "If it rains tomorrow we will stay home", zh: "如果明天下雨，我們會待在家。", level: 3 },
+  { en: "The problem is difficult but we can solve it", zh: "這個問題很難，但我們可以解決它。", level: 3 },
+  { en: "I forgot to bring my homework today", zh: "我今天忘了帶作業。", level: 3 },
+  { en: "Please turn off the lights before you leave", zh: "離開前請關燈。", level: 3 },
+  { en: "Recycling helps reduce waste and pollution", zh: "回收有助於減少廢棄物與污染。", level: 3 },
+  { en: "He explained the answer to his classmates", zh: "他向同學解釋答案。", level: 3 },
+  { en: "We are planning a trip to the mountains", zh: "我們正在計畫去山裡旅行。", level: 3 },
+  { en: "She was surprised by the good news", zh: "她聽到好消息很驚訝。", level: 3 },
+  { en: "Learning a language takes time and practice", zh: "學語言需要時間和練習。", level: 3 },
+  { en: "The doctor told him to rest more", zh: "醫生叫他多休息。", level: 3 },
+  { en: "We should not waste food or water", zh: "我們不應該浪費食物或水。", level: 3 },
+  { en: "He arrived at the station ten minutes late", zh: "他晚了十分鐘抵達車站。", level: 3 },
+  { en: "My dream is to travel around the world", zh: "我的夢想是環遊世界。", level: 3 },
+  { en: "She is interested in science and animals", zh: "她對科學和動物有興趣。", level: 3 },
+  { en: "Always check your answers before you finish", zh: "完成前一定要檢查答案。", level: 3 },
+  // Level 4
+  { en: "Reading every day can improve your knowledge", zh: "每天閱讀可以增進你的知識。", level: 4 },
+  { en: "Technology has changed the way we learn", zh: "科技改變了我們學習的方式。", level: 4 },
+  { en: "We need to reduce pollution to protect our planet", zh: "我們需要減少污染來保護地球。", level: 4 },
+  { en: "He worked hard and finally achieved his goal", zh: "他努力工作，終於達成目標。", level: 4 },
+  { en: "The government plans to build a new library", zh: "政府計畫興建一座新圖書館。", level: 4 },
+  { en: "Good communication helps people understand each other", zh: "良好的溝通幫助人們互相了解。", level: 4 },
+  { en: "She was chosen as the leader of the team", zh: "她被選為隊伍的領袖。", level: 4 },
+  { en: "Although it was raining they continued the game", zh: "雖然下著雨，他們還是繼續比賽。", level: 4 },
+  { en: "Students should learn to manage their time well", zh: "學生應該學會管理時間。", level: 4 },
+  { en: "The experiment showed that plants need sunlight", zh: "實驗顯示植物需要陽光。", level: 4 },
+  { en: "He apologized for making a serious mistake", zh: "他為犯下嚴重的錯誤道歉。", level: 4 },
+  { en: "We must respect different cultures and traditions", zh: "我們必須尊重不同的文化與傳統。", level: 4 },
+  { en: "The company provides jobs for many local people", zh: "這家公司為許多當地人提供工作。", level: 4 },
+  { en: "She encouraged her friend to try again", zh: "她鼓勵朋友再試一次。", level: 4 },
+  { en: "Exercise not only keeps you healthy but also makes you happy", zh: "運動不僅讓你健康，也讓你快樂。", level: 4 },
+  { en: "The price of food has increased this year", zh: "今年食物價格上漲了。", level: 4 },
+  { en: "He is responsible for taking care of the dog", zh: "他負責照顧這隻狗。", level: 4 },
+  { en: "We should prepare for the exam in advance", zh: "我們應該提前準備考試。", level: 4 },
+  { en: "A good leader listens to every member of the team", zh: "好領袖會聆聽團隊的每位成員。", level: 4 },
+  { en: "Saving money is important for your future", zh: "存錢對你的未來很重要。", level: 4 },
+  // Level 5
+  { en: "Education gives people more opportunities in life", zh: "教育給人們更多人生機會。", level: 5 },
+  { en: "We should analyze the problem before making a decision", zh: "做決定前，我們應該分析問題。", level: 5 },
+  { en: "Protecting endangered species is everyone's responsibility", zh: "保護瀕危物種是每個人的責任。", level: 5 },
+  { en: "The new policy aims to reduce air pollution", zh: "新政策旨在減少空氣污染。", level: 5 },
+  { en: "Scientists are studying the effects of climate change", zh: "科學家正在研究氣候變遷的影響。", level: 5 },
+  { en: "Regular exercise can prevent many serious diseases", zh: "規律運動可以預防許多嚴重疾病。", level: 5 },
+  { en: "He contributed a lot to the success of the project", zh: "他對專案的成功貢獻良多。", level: 5 },
+  { en: "We need evidence to support this argument", zh: "我們需要證據來支持這個論點。", level: 5 },
+  { en: "The city plans to expand its public transportation system", zh: "這座城市計畫擴充大眾運輸系統。", level: 5 },
+  { en: "Volunteers help clean the beach every weekend", zh: "志工每個週末幫忙清理海灘。", level: 5 },
+  { en: "A healthy diet should include vegetables fruit and protein", zh: "健康飲食應包含蔬菜、水果和蛋白質。", level: 5 },
+  { en: "The organization provides support to families in need", zh: "這個組織為有需要的家庭提供支持。", level: 5 },
+  { en: "Students are encouraged to participate in class discussions", zh: "學生被鼓勵參與課堂討論。", level: 5 },
+  { en: "The government must balance economic growth and environmental protection", zh: "政府必須平衡經濟成長與環境保護。", level: 5 },
+  { en: "She evaluated the results of the experiment", zh: "她評估了實驗的結果。", level: 5 },
+  { en: "Access to clean water is essential for every community", zh: "取得乾淨的水對每個社區都必不可少。", level: 5 },
+  { en: "He was anxious about the result of the exam", zh: "他對考試結果感到焦慮。", level: 5 },
+  { en: "Innovative ideas can change the way we solve problems", zh: "創新的想法可以改變我們解決問題的方式。", level: 5 },
+  { en: "We should be aware of the risks before we invest", zh: "投資前，我們應該意識到風險。", level: 5 },
+  { en: "Sustainable development requires cooperation from everyone", zh: "永續發展需要每個人的合作。", level: 5 },
+];
+
+// Map zones by XP. XP only goes up, never spent. Each zone unlocks the
+// next word level.
+const ZONES = [
+  { name: "新兵營", xp: 0, desc: "第 1 級・基礎生活字" },
+  { name: "校園區", xp: 200, desc: "解鎖第 2 級・國中常用字" },
+  { name: "方塊城", xp: 500, desc: "解鎖第 3 級・進階字" },
+  { name: "機場", xp: 1000, desc: "解鎖第 4 級・會考進階字" },
+  { name: "決戰區", xp: 1800, desc: "解鎖第 5 級・會考挑戰字" },
+];
+
+function zoneIndex(xp) {
+  let idx = 0;
+  ZONES.forEach((z, i) => {
+    if (xp >= z.xp) idx = i;
+  });
+  return idx;
+}
+
+/** Highest word level unlocked at this XP (1–5). */
+function unlockedLevel(xp) {
+  if (xp >= LEVEL_UNLOCK_XP[5]) return 5;
+  if (xp >= LEVEL_UNLOCK_XP[4]) return 4;
+  if (xp >= LEVEL_UNLOCK_XP[3]) return 3;
+  if (xp >= LEVEL_UNLOCK_XP[2]) return 2;
+  return 1;
+}
+
+
+
+const REWARDS = [
+  { id: "roblox-30", name: "Roblox 遊戲時間 30 分鐘", cost: 250, group: "遊戲時間", tag: "ROBLOX", rarity: "common", promo: "最熱門", tier: 1 },
+  { id: "roblox-60", name: "Roblox 遊戲時間 60 分鐘", cost: 450, group: "遊戲時間", tag: "ROBLOX", rarity: "rare", promo: "CP值更高", tier: 2 },
+  { id: "delta-30", name: "三角洲行動 遊戲時間 30 分鐘", cost: 250, group: "遊戲時間", tag: "三角洲", rarity: "common", promo: "新手首選", tier: 1 },
+  { id: "delta-60", name: "三角洲行動 遊戲時間 60 分鐘", cost: 450, group: "遊戲時間", tag: "三角洲", rarity: "rare", promo: "CP值更高", tier: 2 },
+  { id: "robux-270", name: "270 Robux", cost: 4000, group: "遊戲儲值", tag: "ROBLOX", price: "NT$100", rarity: "rare", promo: "入門小包", tier: 1 },
+  { id: "robux-500", name: "500 Robux", cost: 6800, group: "遊戲儲值", tag: "ROBLOX", price: "NT$170", rarity: "epic", promo: "最熱門", tier: 2 },
+  { id: "robux-1000", name: "1,000 Robux", cost: 13000, group: "遊戲儲值", tag: "ROBLOX", price: "NT$330", rarity: "legendary", promo: "傳說大包・CP值最高", tier: 3 },
+  { id: "delta-coins-60", name: "60 三角幣", cost: 1500, group: "遊戲儲值", tag: "三角洲", price: "NT$33", rarity: "rare", promo: "入門小包", tier: 1 },
+  { id: "delta-coins-320", name: "300+20 三角幣", cost: 6500, group: "遊戲儲值", tag: "三角洲", price: "NT$165", rarity: "epic", promo: "最熱門", tier: 2 },
+  { id: "delta-coins-750", name: "680+70 三角幣", cost: 13000, group: "遊戲儲值", tag: "三角洲", price: "NT$325", rarity: "legendary", promo: "傳說大包・CP值最高", tier: 3 },
+];
+
+
+/* ===== 方塊特遣隊 BLOCK OPS — GitHub Pages 單檔版 =====
+   所有狀態存瀏覽器 localStorage，重新整理、關閉重開都不消失。
+   點數規則：答對 +10（提示少 5）、連對每 3 題 +5、完成每日任務 +30、
+   每日上限 180；週末 Boss 15 題、80% 以上 +150（不計每日上限）；
+   XP 答對 +10，只升等解鎖，不花費。兌換先扣點，家長 PIN 核准／退回退點。 */
+
+var DAILY_CAP = 180, BOSS_BONUS = 150, DAILY_BONUS = 30;
+var STORE_KEY = "block-ops-v1";
+var REDEEM_NAMES = {
+  "roblox-30": "Roblox 遊戲時間 30 分鐘",
+  "roblox-60": "Roblox 遊戲時間 60 分鐘",
+  "delta-30": "三角洲行動 遊戲時間 30 分鐘",
+  "delta-60": "三角洲行動 遊戲時間 60 分鐘",
+  "robux-270": "Roblox・270 Robux（NT$100）",
+  "robux-500": "Roblox・500 Robux（NT$170）",
+  "robux-1000": "Roblox・1,000 Robux（NT$330）",
+  "delta-coins-60": "三角洲行動・60 三角幣（NT$33）",
+  "delta-coins-320": "三角洲行動・300+20 三角幣（NT$165）",
+  "delta-coins-750": "三角洲行動・680+70 三角幣（NT$325）"
+};
+var QTYPE_LABEL = {
+  en2zh: "看英文，選中文", zh2en: "看中文，選英文", listen: "聽發音，選單字",
+  spell: "看中文，拼英文", sentence: "把句子排好"
+};
+var RARITY_STYLE = {
+  common: { label: "普通", color: "#94a3b8" },
+  rare: { label: "稀有", color: "#38bdf8" },
+  epic: { label: "史詩", color: "#c084fc" },
+  legendary: { label: "傳說", color: "#fbbf24" }
+};
+var STATUS_LABEL = {
+  pending: { text: "待家長核准", cls: "st-pending" },
+  approved: { text: "已核准", cls: "st-approved" },
+  rejected: { text: "已退回（點數退還）", cls: "st-rejected" }
+};
+
+/* ---------- 狀態（localStorage） ---------- */
+function defaultState() {
+  return {
+    points: 0, xp: 0, pin: "1234",
+    totalAnswered: 0, totalCorrect: 0, missionsCompleted: 0,
+    dailyPoints: 0, dailyPointsDate: "", dailyBonusDate: "",
+    bossDate: "", bossRewardDate: "",
+    wordProgress: {}, redemptions: [], ledger: [], nextId: 1
+  };
+}
+function loadState() {
+  try {
+    var raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return defaultState();
+    var s = JSON.parse(raw);
+    var d = defaultState();
+    for (var k in d) if (s[k] === undefined) s[k] = d[k];
+    return s;
+  } catch (e) { return defaultState(); }
+}
+var S = loadState();
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {}
+}
+function taipeiToday() {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit"
+  }).format(new Date());
+}
+function taipeiWeekday() {
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Taipei", weekday: "short"
+  }).format(new Date());
+}
+function rollDaily() {
+  var today = taipeiToday();
+  if (S.dailyPointsDate !== today) { S.dailyPoints = 0; S.dailyPointsDate = today; }
+}
+function logPoints(delta, reason) {
+  if (!delta) return;
+  S.ledger.unshift({ id: S.nextId++, delta: delta, reason: reason, createdAt: new Date().toISOString() });
+  if (S.ledger.length > 200) S.ledger.length = 200;
+}
+function isWeekend() { var w = taipeiWeekday(); return w === "Sat" || w === "Sun"; }
+
+/* ---------- 核心邏輯（與 Muse 版一致） ---------- */
+function recordAnswer(word, correct, usedHint, streak) {
+  rollDaily();
+  S.totalAnswered += 1;
+  var awarded = 0, capped = false;
+  if (correct) {
+    S.totalCorrect += 1;
+    S.xp += 10;
+    var raw = 10 - (usedHint ? 5 : 0);
+    if (streak > 0 && streak % 3 === 0) raw += 5;
+    var room = Math.max(0, DAILY_CAP - S.dailyPoints);
+    awarded = Math.min(raw, room);
+    capped = awarded < raw;
+    S.points += awarded;
+    S.dailyPoints += awarded;
+  }
+  var w = (word || "").trim().toLowerCase();
+  if (w) {
+    var p = S.wordProgress[w] || { correct: 0, wrong: 0 };
+    if (correct) p.correct += 1; else p.wrong += 1;
+    S.wordProgress[w] = p;
+  }
+  save();
+  return { pointsAwarded: awarded, capped: capped };
+}
+function completeDaily() {
+  rollDaily();
+  S.missionsCompleted += 1;
+  var bonus = 0, today = taipeiToday();
+  if (S.dailyBonusDate !== today) {
+    bonus = Math.min(DAILY_BONUS, Math.max(0, DAILY_CAP - S.dailyPoints));
+    S.points += bonus;
+    S.dailyPoints += bonus;
+    S.dailyBonusDate = today;
+    logPoints(bonus, "完成每日任務獎勵");
+  }
+  save();
+  return bonus;
+}
+function startBoss() {
+  if (!isWeekend()) return { allowed: false, reason: "Boss 戰只在週六、週日開放" };
+  rollDaily();
+  if (S.bossDate === taipeiToday()) return { allowed: false, reason: "今天已經打過 Boss 了，明天再來" };
+  S.bossDate = taipeiToday();
+  save();
+  return { allowed: true, reason: "" };
+}
+function completeBoss(correctCount, total) {
+  rollDaily();
+  var today = taipeiToday();
+  var passed = correctCount / total >= 0.8;
+  var bonus = 0;
+  if (passed && S.bossDate === today && S.bossRewardDate !== today) {
+    bonus = BOSS_BONUS;
+    S.points += bonus;
+    S.bossRewardDate = today;
+    logPoints(bonus, "週末 Boss 戰過關獎勵");
+  }
+  save();
+  return { passed: passed, bonus: bonus };
+}
+function redeem(rewardId) {
+  var r = null;
+  REWARDS.forEach(function (x) { if (x.id === rewardId) r = x; });
+  if (!r) return "找不到這個獎勵";
+  rollDaily();
+  if (S.points < r.cost) return "點數不夠，還差 " + (r.cost - S.points) + " 點";
+  S.points -= r.cost;
+  S.redemptions.unshift({
+    id: S.nextId++, rewardId: r.id, rewardName: REDEEM_NAMES[r.id] || r.name,
+    cost: r.cost, status: "pending", createdAt: new Date().toISOString(), decidedAt: null
+  });
+  logPoints(-r.cost, "兌換申請：" + (REDEEM_NAMES[r.id] || r.name));
+  save();
+  return "";
+}
+
+/* ---------- 工具 ---------- */
+function shuffle(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function speak(text) {
+  try {
+    var synth = window.speechSynthesis;
+    if (!synth) return;
+    synth.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US"; u.rate = 0.85;
+    synth.speak(u);
+  } catch (e) {}
+}
+function fmtDate(iso) {
+  var d = new Date(iso);
+  return (d.getMonth() + 1) + "/" + d.getDate() + " " +
+    String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+}
+function progOf(w) { return S.wordProgress[w.en.toLowerCase()]; }
+function masteredWords() {
+  return WORDS.filter(function (w) { var p = progOf(w); return p && p.correct >= 3; });
+}
+function weakWords() {
+  return WORDS.filter(function (w) {
+    var p = progOf(w); return p && p.wrong > 0 && p.correct < 3;
+  }).sort(function (a, b) { return progOf(b).wrong - progOf(a).wrong; });
+}
+function speakerBtn(text, label) {
+  return '<button type="button" class="block-btn speaker" data-action="speak" data-text="' + esc(text) +
+    '" aria-label="' + esc(label) + '">' +
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+    '<path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>' +
+    '<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>';
+}
+function progressBar(value, max, color) {
+  var pct = max > 0 ? Math.min(100, Math.round(value / max * 100)) : 0;
+  return '<div class="progress" role="progressbar" aria-valuenow="' + value + '" aria-valuemax="' + max +
+    '"><div style="width:' + pct + '%;background:' + color + '"></div></div>';
+}
+
+/* ---------- 出題 ---------- */
+function buildQuestions(mode) {
+  var maxLevel = unlockedLevel(S.xp);
+  var pool = WORDS.filter(function (w) { return w.level <= maxLevel; });
+  var weak = pool.filter(function (w) {
+    var p = progOf(w); return p && p.wrong > 0 && p.correct < 3;
+  });
+  var mastered = {};
+  WORDS.forEach(function (w) {
+    var p = progOf(w); if (p && p.correct >= 3) mastered[w.en.toLowerCase()] = true;
+  });
+  var types = mode === "daily"
+    ? shuffle(["en2zh", "zh2en", "listen", "spell", "sentence", "en2zh", "zh2en", "listen", "spell", "en2zh"])
+    : shuffle(["en2zh", "zh2en", "listen", "spell", "sentence", "en2zh", "zh2en", "listen", "spell", "sentence", "en2zh", "zh2en", "listen", "spell", "sentence"]);
+  var wordSlots = types.filter(function (t) { return t !== "sentence"; }).length;
+  var weakPicks = shuffle(weak).slice(0, Math.ceil(wordSlots * 0.4));
+  var weakSet = {};
+  weakPicks.forEach(function (w) { weakSet[w.en.toLowerCase()] = true; });
+  var learning = shuffle(pool.filter(function (w) {
+    var p = progOf(w);
+    return !weakSet[w.en.toLowerCase()] && p && p.correct > 0 && p.correct < 3 && p.wrong === 0;
+  }));
+  var fresh = [];
+  for (var level = 1; level <= maxLevel; level++) {
+    fresh = fresh.concat(shuffle(pool.filter(function (w) {
+      return w.level === level && !weakSet[w.en.toLowerCase()] && !progOf(w);
+    })));
+  }
+  var old = shuffle(pool.filter(function (w) {
+    return !weakSet[w.en.toLowerCase()] && mastered[w.en.toLowerCase()];
+  }));
+  var picked = shuffle(weakPicks.concat(learning, fresh, old).slice(0, wordSlots));
+  var sentences = shuffle(SENTENCES.filter(function (s) { return s.level <= maxLevel; }));
+  var wi = 0, si = 0;
+  return types.map(function (type) {
+    if (type === "sentence") {
+      var sentence = sentences[si % sentences.length]; si += 1;
+      return { type: type, word: null, sentence: sentence, options: [], answer: sentence.en, tokens: shuffle(sentence.en.split(" ")) };
+    }
+    var word = picked[wi % picked.length]; wi += 1;
+    if (type === "spell") return { type: type, word: word, sentence: null, options: [], answer: word.en, tokens: [] };
+    var sameLevel = pool.filter(function (w) { return w.level === word.level && w.en !== word.en; });
+    var others = pool.filter(function (w) { return w.level !== word.level && w.en !== word.en; });
+    var answer = type === "en2zh" ? word.zh : word.en;
+    var seen = {}; seen[answer] = true;
+    var distractors = [];
+    var candidates = shuffle(sameLevel).concat(shuffle(others));
+    for (var i = 0; i < candidates.length && distractors.length < 3; i++) {
+      var text = type === "en2zh" ? candidates[i].zh : candidates[i].en;
+      if (seen[text]) continue;
+      seen[text] = true;
+      distractors.push(text);
+    }
+    return { type: type, word: word, sentence: null, options: shuffle([answer].concat(distractors)), answer: answer, tokens: [] };
+  });
+}
+
+/* ---------- 畫面 ---------- */
+var tab = "mission";
+var quiz = null;          // 進行中的任務狀態
+var bossNotice = "";
+var shopConfirmId = null, shopNotice = "";
+var parentUnlocked = false, parentNotice = "", pinError = "";
+
+function hudHtml() {
+  var zi = zoneIndex(S.xp), zone = ZONES[zi], nextZone = ZONES[zi + 1];
+  var level = Math.floor(S.xp / 100) + 1;
+  var bar = nextZone
+    ? progressBar(S.xp - zone.xp, nextZone.xp - zone.xp, "var(--green)") +
+      '<p class="num tiny dim mt1">再 ' + (nextZone.xp - S.xp) + ' XP 前進「' + nextZone.name + '」</p>'
+    : '<p class="small green-t" style="font-weight:900">已抵達決戰區，菁英特遣隊！</p>';
+  return '<div class="block-card" style="padding:1rem">' +
+    '<div class="row-between" style="align-items:flex-start">' +
+      '<div><p class="kicker">我的點數</p><p class="num hud-points">' + S.points + '</p></div>' +
+      '<div style="text-align:right"><p class="kicker">Lv.' + level + '・' + zone.name + '</p>' +
+      '<p class="num hud-xp">' + S.xp + ' XP</p></div>' +
+    '</div><div class="mt3">' + bar + '</div></div>';
+}
+
+function homeHtml() {
+  rollDaily();
+  var weak = weakWords(), mastered = masteredWords();
+  var capped = S.dailyPoints >= DAILY_CAP;
+  var maxLevel = unlockedLevel(S.xp);
+  var unlockedCount = 0;
+  [1, 2, 3, 4, 5].forEach(function (l) { if (l <= maxLevel) unlockedCount += LEVEL_COUNTS[l]; });
+  var nextLevel = maxLevel < 5 ? maxLevel + 1 : null;
+  var today = taipeiToday();
+  var weekend = isWeekend(), bossDone = S.bossDate === today;
+
+  var html = '<div class="stack">' + hudHtml();
+
+  html += '<div class="block-card">' +
+    '<div class="row-between"><h2 class="card-title-sm" style="font-size:1.1rem;white-space:nowrap">國中 1200 單字進度</h2>' +
+    '<p class="num" style="flex:none;font-weight:900;color:var(--green)">已精通 ' + mastered.length + ' / ' + WORDS.length + '</p></div>' +
+    '<div class="mt3">' + progressBar(mastered.length, WORDS.length, "var(--green)") + '</div>' +
+    '<p class="num small dim mt2">已解鎖第 ' + maxLevel + ' 級「' + LEVEL_NAMES[maxLevel] + '」，共 ' + unlockedCount + ' 個字可出題' +
+    (nextLevel
+      ? '；再 ' + (LEVEL_UNLOCK_XP[nextLevel] - S.xp) + ' XP 解鎖第 ' + nextLevel + ' 級「' + LEVEL_NAMES[nextLevel] + '」'
+      : '；五級單字已全部解鎖') +
+    '。同一單字答對 3 次算精通。</p></div>';
+
+  html += '<div class="block-card">' +
+    '<div class="row-between"><h2 class="card-title">每日任務</h2><p class="num small dim">10 題・約 10 分鐘</p></div>' +
+    '<p class="small dim mt1">選字、聽力、拼字、排句子混合出題。答對 +10 點，連對 3 題額外 +5，完成 +30 點。</p>' +
+    '<div class="mt3">' + progressBar(S.dailyPoints, DAILY_CAP, "var(--amber)") +
+    '<p class="num tiny dim mt1">今日已賺 ' + S.dailyPoints + '/' + DAILY_CAP + ' 點（每日上限）' +
+    (S.dailyBonusDate === today ? '・完成獎勵已領' : '') +
+    (capped ? '・今天賺滿了，明天再來賺點，現在練習只加 XP' : '') + '</p></div>' +
+    '<button type="button" class="block-btn btn-green btn-big mt4" data-action="start-daily">開始每日任務</button></div>';
+
+  html += '<div class="block-card">' +
+    '<div class="row-between"><h2 class="card-title red-t" style="white-space:nowrap">週末 Boss 戰</h2>' +
+    '<p class="num small dim" style="text-align:right">15 題・80% 過關 +150 點</p></div>' +
+    '<p class="small dim mt1">' +
+    (weekend
+      ? (bossDone ? '今天已經打過 Boss 了，明天再來挑戰。' : '今天是週末，Boss 出現了！沒有提示，每天只能打 1 次。')
+      : 'Boss 只在週六、週日出現，先把每日任務練熟。') + '</p>' +
+    '<button type="button" class="block-btn btn-red btn-mid mt4" data-action="start-boss"' +
+    ((!weekend || bossDone) ? ' disabled' : '') + '>' +
+    (!weekend ? '週末才開放' : bossDone ? '今日已挑戰' : '挑戰 Boss') + '</button>' +
+    (bossNotice ? '<p class="small red-t mt2">' + esc(bossNotice) + '</p>' : '') + '</div>';
+
+  if (weak.length > 0) {
+    html += '<div class="block-card"><h2 class="card-title-sm">複習清單（' + weak.length + ' 個字）</h2>' +
+      '<p class="small dim mt1">答錯過的字會優先出現在任務裡，答對 3 次就精通。點喇叭先聽聽看：</p><div class="chips">' +
+      weak.slice(0, 8).map(function (w) {
+        return '<span class="chip">' + esc(w.en) + '・' + esc(w.zh) +
+          '<button type="button" data-action="speak" data-text="' + esc(w.en) + '" aria-label="聽 ' + esc(w.en) + ' 的發音">' +
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></span>';
+      }).join("") + '</div></div>';
+  }
+
+  html += '<div class="block-card"><h2 class="card-title-sm">作戰規則</h2><ul class="rules">' +
+    '<li>答對 +10 點、+10 XP；連對每 3 題額外 +5 點；用提示該題少賺 5 點。</li>' +
+    '<li>完成每日任務 +30 點（每天第一次）；每日點數上限 180 點，賺滿後練習只加 XP。</li>' +
+    '<li>同一輪題目不重複；答錯的字進複習清單優先再出現，答對 3 次算精通。</li>' +
+    '<li>週末 Boss 戰每天限打 1 次，正確率 80% 以上 +150 點（不計入每日上限）。</li>' +
+    '<li>XP 只用來升等、解鎖地圖與更難的單字，不會被花掉。詞庫共國中 1,200 字分 5 級，依 XP 逐步解鎖，不會一開始全部出現。</li>' +
+    '<li>點數換獎勵後要等家長在「家長區」核准，才算兌換成功。</li>' +
+    '<li>點數和進度存在這支手機的瀏覽器裡，換手機或清除瀏覽器資料會消失，記得固定用同一支手機玩。</li>' +
+    '</ul></div></div>';
+  return html;
+}
+
+function mapHtml() {
+  var mastered = masteredWords(), weak = weakWords();
+  var zi = zoneIndex(S.xp), maxLevel = unlockedLevel(S.xp);
+  var html = '<div class="stack">' + hudHtml();
+  html += '<div class="block-card"><h2 class="card-title">作戰地圖</h2>' +
+    ZONES.map(function (zone, i) {
+      var status = i < zi ? "已通過" : i === zi ? "目前位置" : "未抵達";
+      return '<div class="zone' + (i === zi ? ' current' : '') + (i > zi ? ' locked' : '') + '">' +
+        '<span class="num n">' + (i + 1) + '</span>' +
+        '<div class="grow"><p class="name">' + zone.name + '</p>' +
+        '<p class="tiny' + (i === zi ? '' : ' dim') + '">' + zone.desc + '</p></div>' +
+        '<div style="text-align:right"><p class="num small" style="font-weight:900">' + zone.xp + ' XP</p>' +
+        '<p class="tiny' + (i === zi ? '' : ' dim') + '">' + status + '</p></div></div>';
+    }).join("") + '</div>';
+
+  html += '<div class="block-card"><h2 class="card-title-sm">單字精通進度</h2>' +
+    '<p class="small dim mt1">已精通 ' + mastered.length + '/' + WORDS.length + ' 個字（同一單字答對 3 次）</p>' +
+    '<div class="mt3" style="display:flex;flex-direction:column;gap:.75rem">' +
+    [1, 2, 3, 4, 5].map(function (level) {
+      var words = WORDS.filter(function (w) { return w.level === level; });
+      var done = words.filter(function (w) { var p = progOf(w); return p && p.correct >= 3; }).length;
+      var locked = level > maxLevel;
+      return '<div><div class="row-between small" style="font-weight:900"><span>第 ' + level + ' 級・' + LEVEL_NAMES[level] +
+        (locked ? '（' + LEVEL_UNLOCK_XP[level] + ' XP 解鎖）' : '') + '</span>' +
+        '<span class="num">' + done + '/' + words.length + '</span></div>' +
+        progressBar(done, words.length, locked ? "var(--dim)" : "var(--green)") + '</div>';
+    }).join("") + '</div>';
+  if (mastered.length > 0) {
+    html += '<div class="chips">' + mastered.slice(0, 48).map(function (w) {
+      return '<span class="chip-mastered">' + esc(w.en) + '</span>';
+    }).join("") +
+      (mastered.length > 48 ? '<span class="chip" style="padding:.25rem .5rem;color:var(--dim);font-size:.875rem">…共 ' + mastered.length + ' 個</span>' : '') +
+      '</div>';
+  }
+  html += '</div>';
+
+  html += '<div class="block-card"><h2 class="card-title-sm">弱點單字' +
+    (weak.length > 30 ? '（共 ' + weak.length + ' 個，先顯示答錯最多的 30 個）' : '') + '</h2>';
+  if (weak.length === 0) {
+    html += '<p class="small dim mt1">目前沒有弱點單字。做任務答錯的字會出現在這裡，優先複習。</p>';
+  } else {
+    html += '<ul class="weak-list">' + weak.slice(0, 30).map(function (w) {
+      var p = progOf(w);
+      return '<li><div class="grow"><p style="font-weight:900;margin:0">' + esc(w.en) + '・' + esc(w.zh) + '</p>' +
+        '<p class="num tiny dim" style="margin:0">答對 ' + p.correct + '/3・答錯 ' + p.wrong + ' 次</p></div>' +
+        speakerBtn(w.en, "聽 " + w.en + " 的發音") + '</li>';
+    }).join("") + '</ul>';
+  }
+  html += '</div></div>';
+  return html;
+}
+
+/* 商城原創金幣／寶箱／寶石視覺（不用官方圖檔） */
+function coinSvg(cx, cy, r) {
+  return '<g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>' +
+    '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 0.62) + '" fill="none" stroke="#d97706" stroke-width="1.6"/>' +
+    '<circle cx="' + (cx - r * 0.3) + '" cy="' + (cy - r * 0.3) + '" r="' + (r * 0.18) + '" fill="#fde68a"/></g>';
+}
+function gemSvg(x, y, s, color) {
+  return '<polygon points="' + x + ',' + (y - s) + ' ' + (x + s * 0.75) + ',' + (y - s * 0.25) + ' ' + x + ',' + (y + s) + ' ' + (x - s * 0.75) + ',' + (y - s * 0.25) +
+    '" fill="' + color + '" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.4" stroke-linejoin="round"/>';
+}
+function chestSvg(x, y, w) {
+  var h = w * 0.62;
+  return '<g><rect x="' + (x - w / 2) + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="5" fill="#7c3aed" stroke="#4c1d95" stroke-width="2.5"/>' +
+    '<path d="M ' + (x - w / 2) + ' ' + y + ' A ' + (w / 2) + ' ' + (h * 0.85) + ' 0 0 1 ' + (x + w / 2) + ' ' + y + ' Z" fill="#8b5cf6" stroke="#4c1d95" stroke-width="2.5"/>' +
+    '<rect x="' + (x - 4) + '" y="' + (y - h * 0.55) + '" width="8" height="' + (h + h * 0.55) + '" fill="#f59e0b"/>' +
+    '<rect x="' + (x - 7) + '" y="' + (y + h * 0.18) + '" width="14" height="15" rx="3" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>' +
+    '<circle cx="' + x + '" cy="' + (y + h * 0.18 + 7) + '" r="3" fill="#92400e"/></g>';
+}
+function sparklesSvg(points) {
+  return '<g fill="#fde68a">' + points.map(function (pt) {
+    var x = pt[0], y = pt[1];
+    return '<path d="M ' + x + ' ' + (y - 6) + ' L ' + (x + 1.8) + ' ' + (y - 1.8) + ' L ' + (x + 6) + ' ' + y + ' L ' + (x + 1.8) + ' ' + (y + 1.8) +
+      ' L ' + x + ' ' + (y + 6) + ' L ' + (x - 1.8) + ' ' + (y + 1.8) + ' L ' + (x - 6) + ' ' + y + ' L ' + (x - 1.8) + ' ' + (y - 1.8) + ' Z"/>';
+  }).join("") + '</g>';
+}
+function rewardVisual(r) {
+  var tier = r.tier, inner = "";
+  if (r.group === "遊戲時間") {
+    inner = '<circle cx="70" cy="40" r="' + (tier === 2 ? 30 : 25) + '" fill="#1e1b4b" stroke="#fbbf24" stroke-width="4"/>' +
+      '<circle cx="70" cy="40" r="3.5" fill="#fbbf24"/>' +
+      '<path d="M70 40 L70 24 M70 40 L82 47" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>' +
+      (tier === 2 ? sparklesSvg([[28, 22], [112, 22], [104, 58]]) : "") +
+      coinSvg(46, 82, 10) + coinSvg(66, 86, 11) + coinSvg(88, 82, 10) +
+      (tier === 2 ? coinSvg(56, 72, 9) + coinSvg(78, 72, 9) + gemSvg(104, 78, 11, "#38bdf8") + gemSvg(36, 78, 9, "#c084fc") : "");
+  } else if (tier === 1) {
+    inner = coinSvg(52, 80, 12) + coinSvg(76, 80, 12) + coinSvg(64, 64, 12) +
+      gemSvg(94, 72, 10, "#38bdf8") + sparklesSvg([[40, 44], [96, 40]]);
+  } else if (tier === 2) {
+    inner = chestSvg(70, 44, 72) + coinSvg(34, 84, 10) + coinSvg(52, 88, 11) + coinSvg(90, 88, 11) + coinSvg(108, 84, 10) +
+      gemSvg(44, 34, 12, "#c084fc") + gemSvg(70, 24, 14, "#38bdf8") + gemSvg(96, 34, 12, "#f472b6") +
+      sparklesSvg([[24, 30], [118, 28]]);
+  } else {
+    inner = '<path d="M52 22 L62 10 L70 20 L78 10 L88 22 L84 30 L56 30 Z" fill="#fbbf24" stroke="#b45309" stroke-width="2" stroke-linejoin="round"/>' +
+      chestSvg(70, 46, 86) +
+      coinSvg(22, 84, 11) + coinSvg(40, 88, 12) + coinSvg(30, 70, 10) +
+      coinSvg(102, 88, 12) + coinSvg(120, 84, 11) + coinSvg(112, 70, 10) +
+      coinSvg(58, 90, 10) + coinSvg(82, 90, 10) +
+      gemSvg(38, 40, 14, "#c084fc") + gemSvg(102, 40, 14, "#f472b6") + gemSvg(70, 36, 12, "#38bdf8") +
+      sparklesSvg([[16, 34], [124, 34], [70, 6]]);
+  }
+  return '<svg viewBox="0 0 140 96" style="height:' + (tier === 3 ? 128 : 96) + 'px;width:auto;max-width:100%" role="img" aria-label="' + esc(r.name) + ' 示意圖">' + inner + '</svg>';
+}
+
+function recordsHtml() {
+  if (S.redemptions.length === 0) {
+    return '<p class="small dim mt1">還沒有兌換紀錄，先去做每日任務賺點數吧！</p>';
+  }
+  return S.redemptions.slice(0, 50).map(function (r) {
+    var s = STATUS_LABEL[r.status] || STATUS_LABEL.pending;
+    return '<div class="record"><div class="grow"><p style="font-weight:900;line-height:1.3;margin:0">' + esc(r.rewardName) + '</p>' +
+      '<p class="num tiny dim" style="margin:0">' + r.cost + ' 點・' + fmtDate(r.createdAt) + ' 申請</p></div>' +
+      '<span class="status ' + s.cls + '">' + s.text + '</span></div>';
+  }).join("");
+}
+
+function shopHtml() {
+  var html = '<div class="stack"><section class="mall" aria-label="獎勵商城">' +
+    '<h2>獎勵商城</h2><p class="sub">做任務賺點數，把想要的獎勵帶回家</p>' +
+    '<div class="center"><p class="num balance"><span class="coin-dot" aria-hidden="true"></span>' + S.points + ' 點</p></div>' +
+    '<p class="note">可用點數・兌換會先扣點並送出申請，家長核准後才算成功；退回會退還點數。</p>' +
+    (shopNotice ? '<p class="mall-notice pop-in" role="status">' + esc(shopNotice) + '</p>' : '');
+
+  ["遊戲時間", "遊戲儲值"].forEach(function (group) {
+    html += '<h3><span class="sq" aria-hidden="true"></span>' + group + '</h3><div class="mall-grid">';
+    REWARDS.filter(function (r) { return r.group === group; }).forEach(function (r) {
+      var afford = S.points >= r.cost;
+      var rarity = RARITY_STYLE[r.rarity];
+      var pct = Math.min(100, Math.round(S.points / r.cost * 100));
+      html += '<div class="mall-card' + (r.tier === 3 ? ' wide' : '') + (afford ? ' mall-afford' : '') + '" style="border-color:' + rarity.color +
+        ';box-shadow:' + (afford ? '0 0 22px ' + rarity.color + ', inset 0 0 18px ' + rarity.color + '55' : '0 0 10px ' + rarity.color + '66') + '">' +
+        '<span class="promo" style="background:' + rarity.color + '">' + esc(r.promo) + '</span>' +
+        '<span class="rarity" style="border-color:' + rarity.color + ';color:' + rarity.color + '">' + rarity.label + '</span>' +
+        '<div class="visual">' + rewardVisual(r) + '</div>' +
+        '<p class="tag">' + esc(r.tag) + '</p>' +
+        '<p class="rname">' + esc(r.name) + '</p>' +
+        '<p class="num cost">' + r.cost.toLocaleString() + ' 點' +
+        (r.price ? '<span class="price">實際售價 ' + esc(r.price) + '</span>' : '') + '</p>' +
+        '<div class="mall-bar" role="progressbar" aria-valuenow="' + Math.min(S.points, r.cost) + '" aria-valuemax="' + r.cost + '" aria-label="' + esc(r.name) + ' 存點進度">' +
+        '<div style="width:' + pct + '%;background:' + (afford ? 'linear-gradient(90deg,#4ade80,#a3e635)' : 'linear-gradient(90deg,' + rarity.color + ',#fbbf24)') + '"></div></div>' +
+        '<p class="num diff' + (afford ? ' ok' : '') + '">' +
+        (afford ? '點數已足夠，可以兌換！'
+          : '還差 ' + (r.cost - S.points).toLocaleString() + ' 點就能換（' + S.points.toLocaleString() + '/' + r.cost.toLocaleString() + '）') + '</p>';
+      if (shopConfirmId === r.id) {
+        html += '<div class="confirm-box pop-in"><p>確定用 ' + r.cost.toLocaleString() + ' 點換「' + esc(r.name) + '」？送出後要等家長核准。</p>' +
+          '<div class="grid2"><button type="button" class="confirm-yes" data-action="redeem-confirm" data-id="' + r.id + '">確認送出</button>' +
+          '<button type="button" class="confirm-no" data-action="redeem-cancel">取消</button></div></div>';
+      } else {
+        html += '<button type="button" class="buy" data-action="redeem-ask" data-id="' + r.id + '" aria-label="兌換 ' + esc(r.name) + '"' +
+          (afford ? ' style="background:linear-gradient(180deg,' + rarity.color + ',#f59e0b);color:#1a1200;box-shadow:0 0 16px ' + rarity.color + '"' : ' disabled') + '>' +
+          (afford ? '立即兌換' : '點數不足') + '</button>';
+      }
+      html += '</div>';
+    });
+    html += '</div>';
+  });
+  html += '</section>';
+
+  html += '<div class="block-card"><h2 class="card-title-sm">我的兌換紀錄</h2>' + recordsHtml() + '</div>';
+
+  if (S.ledger.length > 0) {
+    html += '<div class="block-card"><h2 class="card-title-sm">點數紀錄</h2>' +
+      S.ledger.slice(0, 30).map(function (l) {
+        return '<div class="ledger-row"><span class="reason">' + esc(l.reason) + '</span>' +
+          '<span class="num tiny dim">' + fmtDate(l.createdAt) + '</span>' +
+          '<span class="num" style="font-weight:900;color:' + (l.delta >= 0 ? 'var(--green)' : 'var(--red)') + '">' +
+          (l.delta >= 0 ? '+' + l.delta : l.delta) + '</span></div>';
+      }).join("") + '</div>';
+  }
+  html += '</div>';
+  return html;
+}
+
+function parentHtml() {
+  if (!parentUnlocked) {
+    return '<div class="block-card" style="padding:1.5rem"><h2 class="card-title">家長區</h2>' +
+      '<p class="small dim mt1">輸入家長 PIN 才能核准兌換、看學習統計與加碼點數。預設 PIN 是 1234，進入後可以更改。</p>' +
+      (parentNotice ? '<p class="notice pop-in mt3" role="status">' + esc(parentNotice) + '</p>' : '') +
+      '<form id="pin-form" class="mt4" style="display:flex;flex-direction:column;gap:.75rem">' +
+      '<input class="field num pin" id="pin-input" type="password" inputmode="numeric" autocomplete="off" placeholder="輸入 PIN" aria-label="家長 PIN">' +
+      (pinError ? '<p class="small red-t" style="font-weight:900;margin:0">' + esc(pinError) + '</p>' : '') +
+      '<button type="submit" class="block-btn btn-green btn-mid">進入家長區</button></form></div>';
+  }
+  var mastered = masteredWords(), weak = weakWords();
+  var accuracy = S.totalAnswered > 0 ? Math.round(S.totalCorrect / S.totalAnswered * 100) : 0;
+  var pending = S.redemptions.filter(function (r) { return r.status === "pending"; });
+  var stats = [
+    ["總答題數", String(S.totalAnswered)],
+    ["正確率", accuracy + "%"],
+    ["完成任務次數", String(S.missionsCompleted)],
+    ["已精通單字", mastered.length + " / " + WORDS.length],
+    ["目前點數", String(S.points)],
+    ["XP / 區域", S.xp + "・" + ZONES[zoneIndex(S.xp)].name]
+  ];
+  var html = '<div class="stack">' +
+    '<div class="row-between" style="align-items:center"><h2 class="card-title">家長區</h2>' +
+    '<button type="button" class="block-btn btn-panel" style="padding:.5rem .75rem;font-size:.875rem" data-action="parent-lock">鎖定家長區</button></div>' +
+    (parentNotice ? '<p class="notice pop-in" role="status">' + esc(parentNotice) + '</p>' : '');
+
+  html += '<div class="block-card"><h3 class="card-title-sm" style="margin:0">待核准申請（' + pending.length + '）</h3>';
+  if (pending.length === 0) {
+    html += '<p class="small dim mt1">目前沒有待核准的兌換申請。</p>';
+  } else {
+    html += pending.map(function (r) {
+      return '<div class="record" style="display:block"><p style="font-weight:900;margin:0">' + esc(r.rewardName) + '</p>' +
+        '<p class="num tiny dim" style="margin:0">' + r.cost + ' 點（已扣點）・' + fmtDate(r.createdAt) + ' 申請</p>' +
+        '<div class="grid2 mt2">' +
+        '<button type="button" class="block-btn btn-green" style="padding:.75rem" data-action="approve" data-id="' + r.id + '" aria-label="核准 ' + esc(r.rewardName) + '">核准</button>' +
+        '<button type="button" class="block-btn btn-panel" style="padding:.75rem" data-action="reject" data-id="' + r.id + '" aria-label="退回 ' + esc(r.rewardName) + '">退回（退點）</button>' +
+        '</div></div>';
+    }).join("");
+  }
+  html += '</div>';
+
+  html += '<div class="block-card"><h3 class="card-title-sm" style="margin:0">學習統計</h3>' +
+    '<div class="grid3 mt3">' + stats.map(function (pair) {
+      return '<div class="stat"><p class="num v" style="margin:0;font-size:1.1rem;line-height:1.3">' + esc(pair[1]) + '</p><p class="l" style="margin:.25rem 0 0">' + pair[0] + '</p></div>';
+    }).join("") + '</div>' +
+    '<h4 style="font-weight:900;margin:1rem 0 0">弱點單字清單' +
+    (weak.length > 30 ? '（共 ' + weak.length + ' 個，先顯示答錯最多的 30 個）' : '') + '</h4>';
+  if (weak.length === 0) {
+    html += '<p class="small dim mt1">目前沒有弱點單字。</p>';
+  } else {
+    html += '<ul style="list-style:none;margin:.25rem 0 0;padding:0" class="small">' + weak.slice(0, 30).map(function (w) {
+      var p = progOf(w);
+      return '<li style="display:flex;justify-content:space-between;gap:.5rem;margin-top:.25rem"><span>' + esc(w.en) + '・' + esc(w.zh) + '</span>' +
+        '<span class="num dim">對 ' + p.correct + '/3・錯 ' + p.wrong + '</span></li>';
+    }).join("") + '</ul>';
+  }
+  html += '</div>';
+
+  html += '<div class="block-card"><h3 class="card-title-sm" style="margin:0">家長加碼點數</h3>' +
+    '<p class="small dim mt1">例如段考進步、主動複習，給孩子額外獎勵。</p>' +
+    '<form id="bonus-form" class="mt3" style="display:flex;flex-direction:column;gap:.5rem">' +
+    '<input class="field num" id="bonus-amount" inputmode="numeric" placeholder="點數，例如 200" aria-label="加碼點數" style="padding:.75rem 1rem;font-size:1.125rem">' +
+    '<input class="field" id="bonus-reason" placeholder="原因（可留空），例如段考進步" aria-label="加碼原因" style="padding:.75rem 1rem">' +
+    '<button type="submit" class="block-btn btn-amber btn-mid">加碼點數</button></form></div>';
+
+  html += '<div class="block-card"><h3 class="card-title-sm" style="margin:0">兌換紀錄</h3>' + recordsHtml() + '</div>';
+
+  html += '<div class="block-card"><h3 class="card-title-sm" style="margin:0">更改家長 PIN</h3>' +
+    '<form id="pin-change-form" class="mt3" style="display:flex;flex-direction:column;gap:.5rem">' +
+    '<input class="field num" id="new-pin" type="password" inputmode="numeric" autocomplete="off" placeholder="新 PIN（4–8 位數字）" aria-label="新家長 PIN" style="padding:.75rem 1rem;font-size:1.125rem">' +
+    '<button type="submit" class="block-btn btn-panel btn-mid">更改 PIN</button></form></div>';
+
+  html += '</div>';
+  return html;
+}
+
+/* ---------- 任務進行中 ---------- */
+function startQuiz(mode) {
+  quiz = {
+    mode: mode, questions: buildQuestions(mode), idx: 0, streak: 0,
+    correctCount: 0, earned: 0, selected: null, placed: [],
+    usedHint: false, eliminated: null, hintText: "",
+    feedback: null, confirmExit: false, result: null, finished: false
+  };
+  render();
+  maybeSpeakListen();
+}
+function maybeSpeakListen() {
+  if (!quiz || quiz.result) return;
+  var q = quiz.questions[quiz.idx];
+  if (q && q.type === "listen" && !quiz.feedback) {
+    setTimeout(function () { speak(q.answer); }, 350);
+  }
+}
+function submitAnswer(correct) {
+  if (!quiz || quiz.feedback) return;
+  var q = quiz.questions[quiz.idx];
+  var newStreak = correct ? quiz.streak + 1 : 0;
+  var res = recordAnswer(q.word ? q.word.en : "", correct, quiz.usedHint, newStreak);
+  quiz.streak = newStreak;
+  if (correct) quiz.correctCount += 1;
+  quiz.earned += res.pointsAwarded;
+  quiz.feedback = { correct: correct, awarded: res.pointsAwarded, capped: res.capped };
+  render();
+  if (correct && q.word) speak(q.word.en);
+}
+function nextQuestion() {
+  if (quiz.idx + 1 < quiz.questions.length) {
+    quiz.idx += 1;
+    quiz.selected = null; quiz.placed = [];
+    quiz.usedHint = false; quiz.eliminated = null; quiz.hintText = "";
+    quiz.feedback = null;
+    render();
+    maybeSpeakListen();
+    return;
+  }
+  if (quiz.finished) return;
+  quiz.finished = true;
+  var bonus, passed = null;
+  if (quiz.mode === "daily") {
+    bonus = completeDaily();
+  } else {
+    var res = completeBoss(quiz.correctCount, quiz.questions.length);
+    bonus = res.bonus; passed = res.passed;
+  }
+  quiz.result = {
+    mode: quiz.mode, correctCount: quiz.correctCount,
+    total: quiz.questions.length, earned: quiz.earned, bonus: bonus, passed: passed
+  };
+  render();
+}
+function useHint() {
+  if (!quiz || quiz.usedHint || quiz.feedback) return;
+  var q = quiz.questions[quiz.idx];
+  quiz.usedHint = true;
+  if (q.type === "spell" && q.word) {
+    var w = q.word.en;
+    quiz.hintText = "提示：" + w.charAt(0) + " " + "_ ".repeat(w.length - 1).trim() + "（共 " + w.length + " 個字母）";
+  } else if (q.type === "sentence" && q.sentence) {
+    quiz.hintText = "提示：第一個字是「" + q.sentence.en.split(" ")[0] + "」";
+  } else {
+    for (var i = 0; i < q.options.length; i++) {
+      if (q.options[i] !== q.answer) { quiz.eliminated = q.options[i]; break; }
+    }
+    quiz.hintText = "提示：已刪掉一個錯誤選項";
+  }
+  render();
+}
+
+function quizHtml() {
+  var q = quiz.questions[quiz.idx];
+  if (quiz.result) {
+    var r = quiz.result;
+    var pct = Math.round(r.correctCount / r.total * 100);
+    var title = r.mode === "boss"
+      ? (r.passed ? "Boss 擊敗！" : "差一點點！")
+      : (pct >= 80 ? "任務大成功！" : pct >= 50 ? "任務完成！" : "完成任務，繼續加油！");
+    return '<div class="stack pop-in"><div class="block-card center" style="padding:1.5rem">' +
+      '<p class="kicker" style="letter-spacing:.15em">' + (r.mode === "boss" ? "BOSS 戰結算" : "每日任務完成") + '</p>' +
+      '<p class="result-title">' + title + '</p>' +
+      '<p class="num result-points">+' + (r.earned + r.bonus) + ' 點</p>' +
+      '<div class="grid3 mt4">' +
+        '<div class="stat"><p class="num v" style="margin:0">' + r.correctCount + '/' + r.total + '</p><p class="l" style="margin:0">答對題數</p></div>' +
+        '<div class="stat"><p class="num v" style="margin:0">' + pct + '%</p><p class="l" style="margin:0">正確率</p></div>' +
+        '<div class="stat"><p class="num v" style="margin:0">+' + r.bonus + '</p><p class="l" style="margin:0">' + (r.mode === "boss" ? "Boss 獎勵" : "完成獎勵") + '</p></div>' +
+      '</div>' +
+      (r.mode === "boss" && !r.passed ? '<p class="small dim mt3">正確率 80% 以上才有 +150 點，明天再挑戰一次！</p>' : '') +
+      (r.mode === "daily" && r.bonus === 0 ? '<p class="small dim mt3">今天的完成獎勵 +30 已領過（或已達每日上限），答題點數照算到上限為止。</p>' : '') +
+      '</div>' +
+      '<div class="grid2">' +
+      (r.mode === "daily"
+        ? '<button type="button" class="block-btn btn-green" style="padding:1rem;font-size:1.125rem" data-action="quiz-again">再來一輪</button>'
+        : '<button type="button" class="block-btn btn-amber" style="padding:1rem;font-size:1.125rem" data-action="quiz-shop">去商店換獎勵</button>') +
+      '<button type="button" class="block-btn btn-panel" style="padding:1rem;font-size:1.125rem" data-action="quiz-exit">回基地</button></div>' +
+      (r.mode === "daily" ? '<button type="button" class="block-btn btn-amber btn-mid" data-action="quiz-shop">去商店換獎勵</button>' : '') +
+      '</div>';
+  }
+
+  var html = '<div class="stack">' +
+    '<div class="quiz-head">' +
+    '<button type="button" class="block-btn btn-panel" style="padding:.5rem .75rem;font-size:.875rem" data-action="quiz-leave" aria-label="離開任務">' +
+    (quiz.confirmExit ? "確定離開？" : "離開") + '</button>' +
+    '<p class="num" style="font-weight:900;margin:0">' + (quiz.mode === "boss" ? "BOSS 戰" : "每日任務") + ' ' + (quiz.idx + 1) + '/' + quiz.questions.length + '</p>' +
+    '<p class="num earned" style="margin:0">+' + quiz.earned + ' 點</p></div>' +
+    progressBar(quiz.idx + (quiz.feedback ? 1 : 0), quiz.questions.length, "var(--green)") +
+    '<div class="row-between"><p class="small dim" style="font-weight:900;letter-spacing:.03em;margin:0">' + QTYPE_LABEL[q.type] + '</p>' +
+    (quiz.streak >= 2 ? '<p class="num small amber-t" style="font-weight:900;margin:0">連對 ' + quiz.streak + ' 題' + (quiz.streak % 3 === 2 ? '，下一題連對有額外 +5' : '') + '</p>' : '') +
+    '</div>';
+
+  html += '<div class="block-card ' + (quiz.feedback && !quiz.feedback.correct ? 'shake-x' : 'pop-in') + '">';
+  if (q.type === "en2zh" && q.word) {
+    html += '<div class="prompt-flex" style="padding:1rem 0"><p class="prompt-word" style="padding:0;margin:0">' + esc(q.word.en) + '</p>' +
+      speakerBtn(q.word.en, "聽 " + q.word.en + " 的發音") + '</div>';
+  } else if (q.type === "zh2en" && q.word) {
+    html += '<p class="prompt-word" style="margin:0">' + esc(q.word.zh) + '</p>';
+  } else if (q.type === "listen") {
+    html += '<div style="display:flex;flex-direction:column;align-items:center;gap:.5rem;padding:1rem 0">' +
+      speakerBtn(q.answer, "播放發音") +
+      '<p class="small dim" style="margin:0">點喇叭聽發音，選出正確單字</p></div>';
+  } else if (q.type === "spell" && q.word) {
+    html += '<div class="center" style="padding:.5rem 0"><p class="prompt-word" style="padding:0;margin:0">' + esc(q.word.zh) + '</p>' +
+      '<p class="small dim mt2">把英文拼出來（' + q.word.en.length + ' 個字母）</p></div>';
+  } else if (q.type === "sentence" && q.sentence) {
+    html += '<div class="center" style="padding:.5rem 0"><p class="prompt-sentence" style="margin:0">' + esc(q.sentence.zh) + '</p>' +
+      '<p class="small dim mt2">點下面的英文單字，依順序排成句子</p></div>';
+  }
+
+  if (q.type === "en2zh" || q.type === "zh2en" || q.type === "listen") {
+    html += '<div class="options">' + q.options.map(function (opt) {
+      var cls = "";
+      if (quiz.feedback && opt === q.answer) cls = "correct";
+      else if (quiz.feedback && quiz.selected === opt && opt !== q.answer) cls = "wrong";
+      var gone = quiz.eliminated === opt && !quiz.feedback;
+      return '<button type="button" class="block-btn ' + cls + (gone ? ' gone' : '') + '" data-action="answer" data-opt="' + esc(opt) +
+        '" aria-label="選項 ' + esc(opt) + '"' + ((quiz.feedback || gone) ? ' disabled' : '') + '>' + esc(opt) + '</button>';
+    }).join("") + '</div>';
+  }
+
+  if (q.type === "spell" && q.word) {
+    html += '<form id="spell-form" class="mt4" style="display:flex;flex-direction:column;gap:.75rem">' +
+      '<input class="field spell" id="spell-input" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="在這裡打英文…" aria-label="輸入英文拼字"' +
+      (quiz.feedback ? ' disabled' : '') + '>' +
+      (!quiz.feedback ? '<button type="submit" class="block-btn btn-green btn-mid">送出答案</button>' : '') +
+      '</form>';
+  }
+
+  if (q.type === "sentence" && q.sentence) {
+    var placedWords = quiz.placed.map(function (i) { return q.tokens[i]; });
+    var ready = quiz.placed.length === q.tokens.length && q.tokens.length > 0;
+    html += '<div class="mt4" style="display:flex;flex-direction:column;gap:.75rem">' +
+      '<div class="sentence-box">' +
+      (placedWords.length === 0 ? '<span class="small dim" style="padding:0 .5rem">排好的句子會出現在這裡</span>' : '') +
+      quiz.placed.map(function (tokenIdx, pos) {
+        return '<button type="button" class="block-btn btn-green token" data-action="token-remove" data-pos="' + pos +
+          '" aria-label="移除單字 ' + esc(q.tokens[tokenIdx]) + '"' + (quiz.feedback ? ' disabled' : '') + '>' + esc(q.tokens[tokenIdx]) + '</button>';
+      }).join("") + '</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:.5rem">' +
+      q.tokens.map(function (token, i) {
+        if (quiz.placed.indexOf(i) !== -1) return "";
+        return '<button type="button" class="block-btn btn-panel token" data-action="token-add" data-i="' + i +
+          '" aria-label="加入單字 ' + esc(token) + '"' + (quiz.feedback ? ' disabled' : '') + '>' + esc(token) + '</button>';
+      }).join("") + '</div>' +
+      (!quiz.feedback
+        ? '<button type="button" class="block-btn btn-green btn-mid" data-action="sentence-check"' + (ready ? '' : ' disabled') + '>檢查句子</button>'
+        : '') +
+      '</div>';
+  }
+
+  if (quiz.hintText && !quiz.feedback) {
+    html += '<p class="num hint-text">' + esc(quiz.hintText) + '</p>';
+  }
+
+  if (quiz.feedback) {
+    html += '<div class="feedback pop-in">';
+    if (quiz.feedback.correct) {
+      html += '<p class="big green-t">答對了！' +
+        (quiz.feedback.awarded > 0 ? ' +' + quiz.feedback.awarded + ' 點' : '') +
+        (quiz.feedback.capped ? '（今日點數已達上限）' : '') + '</p>';
+    } else {
+      html += '<p class="big red-t">答錯了，記下來！</p>' +
+        '<p style="display:flex;align-items:center;justify-content:center;gap:.5rem;font-size:1.25rem;font-weight:900;margin:.25rem 0 0">' +
+        esc(q.word ? q.word.en + ' ＝ ' + q.word.zh : q.sentence.en + '。' + q.sentence.zh) +
+        speakerBtn(q.word ? q.word.en : q.sentence.en, "聽正確答案發音") + '</p>' +
+        '<p class="small dim mt1">這個單字會進複習清單，之後優先再出現</p>';
+    }
+    html += '</div>';
+  }
+  html += '</div>';
+
+  html += '<div style="display:flex;gap:.75rem">';
+  if (quiz.mode === "daily" && !quiz.feedback) {
+    html += '<button type="button" class="block-btn btn-panel" style="flex:1;padding:1rem" data-action="hint"' +
+      (quiz.usedHint ? ' disabled' : '') + '>' +
+      (quiz.usedHint ? '已用提示（這題少賺 5 點）' : '提示（這題少賺 5 點）') + '</button>';
+  }
+  if (quiz.feedback) {
+    html += '<button type="button" class="block-btn btn-green" style="flex:1;padding:1rem;font-size:1.125rem" data-action="next">' +
+      (quiz.idx + 1 < quiz.questions.length ? '下一題' : '看結算') + '</button>';
+  }
+  html += '</div>';
+  if (quiz.mode === "boss" && !quiz.feedback) {
+    html += '<p class="center small dim" style="margin:0">Boss 戰沒有提示，正確率 80% 以上 +150 點</p>';
+  }
+  html += '</div>';
+  return html;
+}
+
+/* ---------- 主渲染與事件 ---------- */
+var TABS = [
+  { id: "mission", label: "任務" },
+  { id: "map", label: "地圖" },
+  { id: "shop", label: "商店" },
+  { id: "parent", label: "家長" }
+];
+function render() {
+  rollDaily();
+  var app = document.getElementById("app");
+  if (quiz) app.innerHTML = quizHtml();
+  else if (tab === "mission") app.innerHTML = homeHtml();
+  else if (tab === "map") app.innerHTML = mapHtml();
+  else if (tab === "shop") app.innerHTML = shopHtml();
+  else app.innerHTML = parentHtml();
+
+  var nav = document.getElementById("bottomnav");
+  if (quiz) { nav.style.display = "none"; nav.innerHTML = ""; return; }
+  nav.style.display = "";
+  var pending = S.redemptions.filter(function (r) { return r.status === "pending"; }).length;
+  nav.innerHTML = '<div class="inner">' + TABS.map(function (t) {
+    return '<button type="button" data-action="tab" data-tab="' + t.id + '" aria-label="' + t.label + '"' +
+      (tab === t.id ? ' aria-current="page"' : '') + '>' +
+      '<span class="dot" aria-hidden="true"></span>' + t.label +
+      (t.id === "parent" && pending > 0 ? '<span class="num badge">' + pending + '</span>' : '') +
+      '</button>';
+  }).join("") + '</div>';
+}
+
+document.addEventListener("click", function (e) {
+  var el = e.target.closest("[data-action]");
+  if (!el || el.disabled) return;
+  var action = el.getAttribute("data-action");
+  if (action === "tab") { tab = el.getAttribute("data-tab"); render(); window.scrollTo(0, 0); }
+  else if (action === "speak") speak(el.getAttribute("data-text"));
+  else if (action === "start-daily") startQuiz("daily");
+  else if (action === "start-boss") {
+    var res = startBoss();
+    if (res.allowed) { bossNotice = ""; startQuiz("boss"); }
+    else { bossNotice = res.reason; render(); }
+  }
+  else if (action === "quiz-leave") {
+    if (quiz.confirmExit) { quiz = null; tab = "mission"; render(); }
+    else { quiz.confirmExit = true; render(); }
+  }
+  else if (action === "quiz-exit") { quiz = null; tab = "mission"; render(); window.scrollTo(0, 0); }
+  else if (action === "quiz-shop") { quiz = null; tab = "shop"; render(); window.scrollTo(0, 0); }
+  else if (action === "quiz-again") startQuiz("daily");
+  else if (action === "answer") {
+    var q = quiz.questions[quiz.idx];
+    quiz.selected = el.getAttribute("data-opt");
+    submitAnswer(quiz.selected === q.answer);
+  }
+  else if (action === "token-add") { quiz.placed.push(Number(el.getAttribute("data-i"))); render(); }
+  else if (action === "token-remove") {
+    var pos = Number(el.getAttribute("data-pos"));
+    quiz.placed = quiz.placed.filter(function (_, p) { return p !== pos; });
+    render();
+  }
+  else if (action === "sentence-check") {
+    var sq = quiz.questions[quiz.idx];
+    var placedWords = quiz.placed.map(function (i) { return sq.tokens[i]; });
+    submitAnswer(placedWords.join(" ") === sq.sentence.en);
+  }
+  else if (action === "hint") useHint();
+  else if (action === "next") nextQuestion();
+  else if (action === "redeem-ask") { shopNotice = ""; shopConfirmId = el.getAttribute("data-id"); render(); }
+  else if (action === "redeem-cancel") { shopConfirmId = null; render(); }
+  else if (action === "redeem-confirm") {
+    var err = redeem(el.getAttribute("data-id"));
+    shopConfirmId = null;
+    shopNotice = err || "兌換申請已送出！請家長到「家長區」輸入 PIN 核准。";
+    render();
+  }
+  else if (action === "parent-lock") { parentUnlocked = false; parentNotice = ""; render(); }
+  else if (action === "approve" || action === "reject") {
+    var id = Number(el.getAttribute("data-id"));
+    var row = null;
+    S.redemptions.forEach(function (r) { if (r.id === id) row = r; });
+    if (!row || row.status !== "pending") { parentNotice = "這筆申請已處理過了"; render(); return; }
+    row.status = action === "approve" ? "approved" : "rejected";
+    row.decidedAt = new Date().toISOString();
+    if (action === "reject") {
+      S.points += row.cost;
+      logPoints(row.cost, "退回兌換：" + row.rewardName);
+      parentNotice = "已退回申請，點數已退還。";
+    } else {
+      parentNotice = "已核准兌換。";
+    }
+    save(); render();
+  }
+});
+
+document.addEventListener("submit", function (e) {
+  e.preventDefault();
+  if (e.target.id === "spell-form") {
+    var input = document.getElementById("spell-input");
+    var q = quiz.questions[quiz.idx];
+    if (!input.value.trim() || quiz.feedback) return;
+    submitAnswer(input.value.trim().toLowerCase() === q.word.en.toLowerCase());
+  } else if (e.target.id === "pin-form") {
+    var pin = document.getElementById("pin-input").value.trim();
+    if (!pin) { pinError = "請輸入 PIN。"; render(); return; }
+    if (pin === S.pin) { parentUnlocked = true; pinError = ""; parentNotice = ""; }
+    else pinError = "PIN 不正確，請再試一次。";
+    render();
+  } else if (e.target.id === "bonus-form") {
+    var amount = Number(document.getElementById("bonus-amount").value);
+    var reason = document.getElementById("bonus-reason").value.trim();
+    if (!Number.isInteger(amount) || amount < 1 || amount > 10000) {
+      parentNotice = "請輸入要加碼的點數（1–10000 點）。"; render(); return;
+    }
+    rollDaily();
+    S.points += amount;
+    logPoints(amount, reason ? "家長加碼：" + reason : "家長加碼");
+    save();
+    parentNotice = "已加碼 " + amount + " 點。";
+    render();
+  } else if (e.target.id === "pin-change-form") {
+    var newPin = document.getElementById("new-pin").value.trim();
+    if (!/^\d{4,8}$/.test(newPin)) { parentNotice = "新 PIN 需為 4–8 位數字。"; render(); return; }
+    S.pin = newPin;
+    save();
+    parentUnlocked = false;
+    parentNotice = "家長 PIN 已更改，請用新 PIN 重新進入。";
+    render();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
