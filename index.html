@@ -5,7 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="方塊特遣隊 BLOCK OPS：做英文任務賺點數，換 Roblox／三角洲行動遊戲時間與儲值獎勵。">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='13' height='13' rx='3' fill='%2357c22e'/%3E%3Crect x='17' y='2' width='13' height='13' rx='3' fill='%23f5a400'/%3E%3Crect x='2' y='17' width='13' height='13' rx='3' fill='%23f5a400'/%3E%3Crect x='17' y='17' width='13' height='13' rx='3' fill='%2357c22e'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="方塊特遣隊">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#16241c">
 <title>方塊特遣隊 BLOCK OPS｜英文任務獎勵</title>
 <style>
 :root{
@@ -468,6 +475,7 @@ const REWARDS = [
    XP 答對 +10，只升等解鎖，不花費。兌換先扣點，家長 PIN 核准／退回退點。 */
 
 var DAILY_CAP = 180, BOSS_BONUS = 150, DAILY_BONUS = 30;
+var EXTRA_CAP = 60, EXTRA_BONUS = 5; // 加練：答對 +2（提示 +1）、連對 3 題 +1、完成一輪 +5，每日上限 +60（與基本 180 分開）
 var STORE_KEY = "block-ops-v1";
 var REDEEM_NAMES = {
   "roblox-30": "Roblox 遊戲時間 30 分鐘",
@@ -503,6 +511,7 @@ function defaultState() {
     points: 0, xp: 0, pin: "1234",
     totalAnswered: 0, totalCorrect: 0, missionsCompleted: 0,
     dailyPoints: 0, dailyPointsDate: "", dailyBonusDate: "",
+    extraPoints: 0, extraPointsDate: "", extraRounds: 0,
     bossDate: "", bossRewardDate: "",
     wordProgress: {}, redemptions: [], ledger: [], nextId: 1
   };
@@ -534,6 +543,7 @@ function taipeiWeekday() {
 function rollDaily() {
   var today = taipeiToday();
   if (S.dailyPointsDate !== today) { S.dailyPoints = 0; S.dailyPointsDate = today; }
+  if (S.extraPointsDate !== today) { S.extraPoints = 0; S.extraPointsDate = today; }
 }
 function logPoints(delta, reason) {
   if (!delta) return;
@@ -543,20 +553,30 @@ function logPoints(delta, reason) {
 function isWeekend() { var w = taipeiWeekday(); return w === "Sat" || w === "Sun"; }
 
 /* ---------- 核心邏輯（與 Muse 版一致） ---------- */
-function recordAnswer(word, correct, usedHint, streak) {
+function recordAnswer(word, correct, usedHint, streak, mode) {
   rollDaily();
   S.totalAnswered += 1;
   var awarded = 0, capped = false;
   if (correct) {
     S.totalCorrect += 1;
     S.xp += 10;
-    var raw = 10 - (usedHint ? 5 : 0);
-    if (streak > 0 && streak % 3 === 0) raw += 5;
-    var room = Math.max(0, DAILY_CAP - S.dailyPoints);
-    awarded = Math.min(raw, room);
-    capped = awarded < raw;
-    S.points += awarded;
-    S.dailyPoints += awarded;
+    if (mode === "extra") {
+      var rawExtra = usedHint ? 1 : 2;
+      if (streak > 0 && streak % 3 === 0) rawExtra += 1;
+      var roomExtra = Math.max(0, EXTRA_CAP - S.extraPoints);
+      awarded = Math.min(rawExtra, roomExtra);
+      capped = awarded < rawExtra;
+      S.points += awarded;
+      S.extraPoints += awarded;
+    } else {
+      var raw = 10 - (usedHint ? 5 : 0);
+      if (streak > 0 && streak % 3 === 0) raw += 5;
+      var room = Math.max(0, DAILY_CAP - S.dailyPoints);
+      awarded = Math.min(raw, room);
+      capped = awarded < raw;
+      S.points += awarded;
+      S.dailyPoints += awarded;
+    }
   }
   var w = (word || "").trim().toLowerCase();
   if (w) {
@@ -578,6 +598,21 @@ function completeDaily() {
     S.dailyBonusDate = today;
     logPoints(bonus, "完成每日任務獎勵");
   }
+  save();
+  return bonus;
+}
+function extraUnlocked() {
+  rollDaily();
+  return S.dailyBonusDate === taipeiToday();
+}
+function completeExtra() {
+  rollDaily();
+  S.missionsCompleted += 1;
+  S.extraRounds = (S.extraRounds || 0) + 1;
+  var bonus = Math.min(EXTRA_BONUS, Math.max(0, EXTRA_CAP - S.extraPoints));
+  S.points += bonus;
+  S.extraPoints += bonus;
+  logPoints(bonus, "加練完成獎勵");
   save();
   return bonus;
 }
@@ -680,7 +715,7 @@ function buildQuestions(mode) {
   WORDS.forEach(function (w) {
     var p = progOf(w); if (p && p.correct >= 3) mastered[w.en.toLowerCase()] = true;
   });
-  var types = mode === "daily"
+  var types = (mode === "daily" || mode === "extra")
     ? shuffle(["en2zh", "zh2en", "listen", "spell", "sentence", "en2zh", "zh2en", "listen", "spell", "en2zh"])
     : shuffle(["en2zh", "zh2en", "listen", "spell", "sentence", "en2zh", "zh2en", "listen", "spell", "sentence", "en2zh", "zh2en", "listen", "spell", "sentence"]);
   var wordSlots = types.filter(function (t) { return t !== "sentence"; }).length;
@@ -780,6 +815,21 @@ function homeHtml() {
     (capped ? '・今天賺滿了，明天再來賺點，現在練習只加 XP' : '') + '</p></div>' +
     '<button type="button" class="block-btn btn-green btn-big mt4" data-action="start-daily">開始每日任務</button></div>';
 
+  var extraOpen = S.dailyBonusDate === today;
+  var extraCapped = S.extraPoints >= EXTRA_CAP;
+  html += '<div class="block-card">' +
+    '<div class="row-between"><h2 class="card-title">加練模式</h2><p class="num small dim">10 題・點數較少</p></div>' +
+    '<p class="small dim mt1">' +
+    (extraOpen
+      ? '基本任務完成了，想多賺就加練：答對 +2 點、用提示 +1 點、連對 3 題額外 +1 點、完成一輪 +5 點。XP 照常 +10／題。'
+      : '先完成今天的基本任務，就能解鎖加練多賺額外點數（答對 +2 點、完成一輪 +5 點，點數比基本任務少）。') + '</p>' +
+    '<div class="mt3">' + progressBar(S.extraPoints, EXTRA_CAP, "var(--green)") +
+    '<p class="num tiny dim mt1">今日加練已賺 ' + S.extraPoints + '/' + EXTRA_CAP + ' 點（加練每日上限，與基本任務分開）' +
+    (extraCapped ? '・今天加練點數賺滿了，繼續加練只加 XP、不給點' : '') + '</p></div>' +
+    '<button type="button" class="block-btn btn-amber btn-big mt4" data-action="start-extra"' +
+    (extraOpen ? '' : ' disabled') + '>' +
+    (!extraOpen ? '未解鎖・先完成今日基本任務' : extraCapped ? '開始加練（只加 XP）' : '開始加練') + '</button></div>';
+
   html += '<div class="block-card">' +
     '<div class="row-between"><h2 class="card-title red-t" style="white-space:nowrap">週末 Boss 戰</h2>' +
     '<p class="num small dim" style="text-align:right">15 題・80% 過關 +150 點</p></div>' +
@@ -804,7 +854,8 @@ function homeHtml() {
 
   html += '<div class="block-card"><h2 class="card-title-sm">作戰規則</h2><ul class="rules">' +
     '<li>答對 +10 點、+10 XP；連對每 3 題額外 +5 點；用提示該題少賺 5 點。</li>' +
-    '<li>完成每日任務 +30 點（每天第一次）；每日點數上限 180 點，賺滿後練習只加 XP。</li>' +
+    '<li>完成每日任務 +30 點（每天第一次）；基本任務每日上限 180 點。</li>' +
+    '<li>基本任務完成後解鎖加練：答對 +2 點（提示 +1）、連對 3 題 +1、完成一輪 +5，加練每日上限 +60 點（與基本分開），賺滿後加練只加 XP。</li>' +
     '<li>同一輪題目不重複；答錯的字進複習清單優先再出現，答對 3 次算精通。</li>' +
     '<li>週末 Boss 戰每天限打 1 次，正確率 80% 以上 +150 點（不計入每日上限）。</li>' +
     '<li>XP 只用來升等、解鎖地圖與更難的單字，不會被花掉。詞庫共國中 1,200 字分 5 級，依 XP 逐步解鎖，不會一開始全部出現。</li>' +
@@ -1086,7 +1137,7 @@ function submitAnswer(correct) {
   if (!quiz || quiz.feedback) return;
   var q = quiz.questions[quiz.idx];
   var newStreak = correct ? quiz.streak + 1 : 0;
-  var res = recordAnswer(q.word ? q.word.en : "", correct, quiz.usedHint, newStreak);
+  var res = recordAnswer(q.word ? q.word.en : "", correct, quiz.usedHint, newStreak, quiz.mode);
   quiz.streak = newStreak;
   if (correct) quiz.correctCount += 1;
   quiz.earned += res.pointsAwarded;
@@ -1109,6 +1160,8 @@ function nextQuestion() {
   var bonus, passed = null;
   if (quiz.mode === "daily") {
     bonus = completeDaily();
+  } else if (quiz.mode === "extra") {
+    bonus = completeExtra();
   } else {
     var res = completeBoss(quiz.correctCount, quiz.questions.length);
     bonus = res.bonus; passed = res.passed;
@@ -1144,9 +1197,11 @@ function quizHtml() {
     var pct = Math.round(r.correctCount / r.total * 100);
     var title = r.mode === "boss"
       ? (r.passed ? "Boss 擊敗！" : "差一點點！")
-      : (pct >= 80 ? "任務大成功！" : pct >= 50 ? "任務完成！" : "完成任務，繼續加油！");
+      : r.mode === "extra"
+        ? (pct >= 80 ? "加練大成功！" : pct >= 50 ? "加練完成！" : "加練完成，繼續加油！")
+        : (pct >= 80 ? "任務大成功！" : pct >= 50 ? "任務完成！" : "完成任務，繼續加油！");
     return '<div class="stack pop-in"><div class="block-card center" style="padding:1.5rem">' +
-      '<p class="kicker" style="letter-spacing:.15em">' + (r.mode === "boss" ? "BOSS 戰結算" : "每日任務完成") + '</p>' +
+      '<p class="kicker" style="letter-spacing:.15em">' + (r.mode === "boss" ? "BOSS 戰結算" : r.mode === "extra" ? "加練結算" : "每日任務完成") + '</p>' +
       '<p class="result-title">' + title + '</p>' +
       '<p class="num result-points">+' + (r.earned + r.bonus) + ' 點</p>' +
       '<div class="grid3 mt4">' +
@@ -1156,13 +1211,17 @@ function quizHtml() {
       '</div>' +
       (r.mode === "boss" && !r.passed ? '<p class="small dim mt3">正確率 80% 以上才有 +150 點，明天再挑戰一次！</p>' : '') +
       (r.mode === "daily" && r.bonus === 0 ? '<p class="small dim mt3">今天的完成獎勵 +30 已領過（或已達每日上限），答題點數照算到上限為止。</p>' : '') +
+      (r.mode === "extra" ? '<p class="num small dim mt3">今日加練已賺 ' + S.extraPoints + '/' + EXTRA_CAP + ' 點' + (S.extraPoints >= EXTRA_CAP ? '，已達加練上限，繼續加練只加 XP、不給點。' : '，還可以再加練多賺一點。') + '</p>' : '') +
+      (r.mode === "daily" ? '<p class="small dim mt3">加練模式已解鎖：多玩一輪 10 題，答對 +2 點、完成 +5 點，今天最多再賺 +60 點。</p>' : '') +
       '</div>' +
       '<div class="grid2">' +
       (r.mode === "daily"
-        ? '<button type="button" class="block-btn btn-green" style="padding:1rem;font-size:1.125rem" data-action="quiz-again">再來一輪</button>'
-        : '<button type="button" class="block-btn btn-amber" style="padding:1rem;font-size:1.125rem" data-action="quiz-shop">去商店換獎勵</button>') +
+        ? '<button type="button" class="block-btn btn-amber" style="padding:1rem;font-size:1.125rem" data-action="start-extra">加練多賺點</button>'
+        : r.mode === "extra"
+          ? '<button type="button" class="block-btn btn-amber" style="padding:1rem;font-size:1.125rem" data-action="start-extra">再加練一輪</button>'
+          : '<button type="button" class="block-btn btn-amber" style="padding:1rem;font-size:1.125rem" data-action="quiz-shop">去商店換獎勵</button>') +
       '<button type="button" class="block-btn btn-panel" style="padding:1rem;font-size:1.125rem" data-action="quiz-exit">回基地</button></div>' +
-      (r.mode === "daily" ? '<button type="button" class="block-btn btn-amber btn-mid" data-action="quiz-shop">去商店換獎勵</button>' : '') +
+      ((r.mode === "daily" || r.mode === "extra") ? '<button type="button" class="block-btn btn-green btn-mid" data-action="quiz-shop">去商店換獎勵</button>' : '') +
       '</div>';
   }
 
@@ -1170,11 +1229,11 @@ function quizHtml() {
     '<div class="quiz-head">' +
     '<button type="button" class="block-btn btn-panel" style="padding:.5rem .75rem;font-size:.875rem" data-action="quiz-leave" aria-label="離開任務">' +
     (quiz.confirmExit ? "確定離開？" : "離開") + '</button>' +
-    '<p class="num" style="font-weight:900;margin:0">' + (quiz.mode === "boss" ? "BOSS 戰" : "每日任務") + ' ' + (quiz.idx + 1) + '/' + quiz.questions.length + '</p>' +
+    '<p class="num" style="font-weight:900;margin:0">' + (quiz.mode === "boss" ? "BOSS 戰" : quiz.mode === "extra" ? "加練模式" : "每日任務") + ' ' + (quiz.idx + 1) + '/' + quiz.questions.length + '</p>' +
     '<p class="num earned" style="margin:0">+' + quiz.earned + ' 點</p></div>' +
     progressBar(quiz.idx + (quiz.feedback ? 1 : 0), quiz.questions.length, "var(--green)") +
     '<div class="row-between"><p class="small dim" style="font-weight:900;letter-spacing:.03em;margin:0">' + QTYPE_LABEL[q.type] + '</p>' +
-    (quiz.streak >= 2 ? '<p class="num small amber-t" style="font-weight:900;margin:0">連對 ' + quiz.streak + ' 題' + (quiz.streak % 3 === 2 ? '，下一題連對有額外 +5' : '') + '</p>' : '') +
+    (quiz.streak >= 2 ? '<p class="num small amber-t" style="font-weight:900;margin:0">連對 ' + quiz.streak + ' 題' + (quiz.streak % 3 === 2 ? (quiz.mode === "extra" ? '，下一題連對有額外 +1' : '，下一題連對有額外 +5') : '') + '</p>' : '') +
     '</div>';
 
   html += '<div class="block-card ' + (quiz.feedback && !quiz.feedback.correct ? 'shake-x' : 'pop-in') + '">';
@@ -1245,7 +1304,7 @@ function quizHtml() {
     if (quiz.feedback.correct) {
       html += '<p class="big green-t">答對了！' +
         (quiz.feedback.awarded > 0 ? ' +' + quiz.feedback.awarded + ' 點' : '') +
-        (quiz.feedback.capped ? '（今日點數已達上限）' : '') + '</p>';
+        (quiz.feedback.capped ? (quiz.mode === "extra" ? '（今日加練點數已達上限，只加 XP）' : '（今日點數已達上限）') : '') + '</p>';
     } else {
       html += '<p class="big red-t">答錯了，記下來！</p>' +
         '<p style="display:flex;align-items:center;justify-content:center;gap:.5rem;font-size:1.25rem;font-weight:900;margin:.25rem 0 0">' +
@@ -1258,16 +1317,21 @@ function quizHtml() {
   html += '</div>';
 
   html += '<div style="display:flex;gap:.75rem">';
-  if (quiz.mode === "daily" && !quiz.feedback) {
+  if ((quiz.mode === "daily" || quiz.mode === "extra") && !quiz.feedback) {
+    var hintCost = quiz.mode === "extra" ? 1 : 5;
     html += '<button type="button" class="block-btn btn-panel" style="flex:1;padding:1rem" data-action="hint"' +
       (quiz.usedHint ? ' disabled' : '') + '>' +
-      (quiz.usedHint ? '已用提示（這題少賺 5 點）' : '提示（這題少賺 5 點）') + '</button>';
+      (quiz.usedHint ? '已用提示（這題少賺 ' + hintCost + ' 點）' : '提示（這題少賺 ' + hintCost + ' 點）') + '</button>';
   }
   if (quiz.feedback) {
     html += '<button type="button" class="block-btn btn-green" style="flex:1;padding:1rem;font-size:1.125rem" data-action="next">' +
       (quiz.idx + 1 < quiz.questions.length ? '下一題' : '看結算') + '</button>';
   }
   html += '</div>';
+  if (quiz.mode === "extra") {
+    html += '<p class="center num small dim" style="margin:0">加練答對 +2 點（提示 +1）・今日加練已賺 ' + S.extraPoints + '/' + EXTRA_CAP + ' 點' +
+      (S.extraPoints >= EXTRA_CAP ? '・已達上限，只加 XP、不給點' : '') + '</p>';
+  }
   if (quiz.mode === "boss" && !quiz.feedback) {
     html += '<p class="center small dim" style="margin:0">Boss 戰沒有提示，正確率 80% 以上 +150 點</p>';
   }
@@ -1311,6 +1375,7 @@ document.addEventListener("click", function (e) {
   if (action === "tab") { tab = el.getAttribute("data-tab"); render(); window.scrollTo(0, 0); }
   else if (action === "speak") speak(el.getAttribute("data-text"));
   else if (action === "start-daily") startQuiz("daily");
+  else if (action === "start-extra") { if (extraUnlocked()) startQuiz("extra"); else render(); }
   else if (action === "start-boss") {
     var res = startBoss();
     if (res.allowed) { bossNotice = ""; startQuiz("boss"); }
